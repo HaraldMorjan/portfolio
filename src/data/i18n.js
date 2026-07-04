@@ -65,7 +65,7 @@ export const ui = {
     },
     projects: {
       eyebrow: "Projects",
-      title: "Things I've built",
+      title: "Prototypes I've built",
       intro:
         "A selection of projects that show how I think and what I can ship. Every live demo gets the same treatment: push-to-deploy CI, a dedicated subdomain, and Cloudflare at the edge.",
       shipping: {
@@ -331,7 +331,7 @@ export const ui = {
     },
     projects: {
       eyebrow: "Proyectos",
-      title: "Cosas que he construido",
+      title: "Prototipos que he construido",
       intro:
         "Una selección de proyectos que muestran cómo pienso y lo que puedo entregar. Cada demo en vivo recibe el mismo tratamiento: CI push-to-deploy, subdominio dedicado y Cloudflare en el edge.",
       shipping: {
