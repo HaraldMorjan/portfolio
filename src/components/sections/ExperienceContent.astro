@@ -1,34 +1,73 @@
 ---
+import { siCss, siHtml5, siJson } from "simple-icons";
 import { getPortfolio } from "../../data/portfolio";
 import { getUi, DEFAULT_LANG } from "../../data/i18n.js";
+import { ROLE_LOOKS, TRACKS, trackOf } from "../../data/experienceBoard.js";
+import { resolveTech } from "../../data/techIcons.js";
 import ExperienceTimeline from "../vue/ExperienceTimeline.vue";
 
 const { lang = DEFAULT_LANG } = Astro.props;
 const { experience } = getPortfolio(lang);
+const english = getPortfolio(DEFAULT_LANG).experience;
 const t = getUi(lang).experience;
-const strings = {
-  all: t.all,
-  filterPromptTpl: t.filterPromptTpl,
-  showingTpl: t.showingTpl,
-  present: t.present,
-  yr: t.yr,
-  yrs: t.yrs,
-  mo: t.mo,
-  mos: t.mos,
-  builtWith: t.builtWith,
+
+// Logos by English skill name. ".NET" is left out: its logo is just the word.
+const logos = {
+  Astro: resolveTech("Astro"),
+  "Vue.js": resolveTech("Vue"),
+  "React.js": resolveTech("React"),
+  "JavaScript eXtension (JSX)": resolveTech("React"),
+  "Modern JavaScript": resolveTech("JavaScript"),
+  JavaScript: resolveTech("JavaScript"),
+  "Ext JS": resolveTech("ExtJS"),
+  HTML5: siHtml5,
+  HTML: siHtml5,
+  CSS: siCss,
+  JSON: siJson,
 };
+
+// Both languages list the skills in the same order, so the English name at the
+// same position gives the track and the logo.
+const roles = experience.map((item, i) => ({
+  ...item,
+  look: ROLE_LOOKS[i % ROLE_LOOKS.length],
+  skills: (item.skills ?? []).map((name, j) => {
+    const key = english[i]?.skills?.[j] ?? name;
+    return { name, track: trackOf(key), icon: logos[key]?.path ?? null };
+  }),
+}));
+
+const now = new Date();
 ---
 
-<div class="max-w-2xl">
-  <h2 class="text-sm font-semibold uppercase tracking-widest text-accent">
-    {t.eyebrow}
-  </h2>
-  <p class="mt-2 text-3xl font-bold text-text">{t.title}</p>
+<div class="top">
+  <h2>{t.title}</h2>
+  <p>{t.intro}</p>
 </div>
 
 <ExperienceTimeline
   client:visible
-  experience={experience}
-  lang={lang}
-  strings={strings}
+  roles={roles}
+  tracks={Object.keys(TRACKS)}
+  strings={t.board}
+  builtAt={now.getFullYear() * 12 + now.getMonth()}
 />
+
+<style>
+  .top {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 16px 48px;
+    align-items: end;
+    margin-bottom: 40px;
+    color: var(--text);
+    font: 500 18px/1.45 Barlow, "Helvetica Neue", Arial, sans-serif;
+  }
+  .top h2 {
+    font: 900 clamp(46px, 6.4vw, 62px) / 0.88 "Big Shoulders Display", Impact, sans-serif;
+    text-wrap: balance;
+  }
+  .top p {
+    max-width: 46ch;
+  }
+</style>

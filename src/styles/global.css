@@ -234,26 +234,11 @@ summary {
   animation: core-pulse 3.2s ease-in-out infinite;
 }
 
-/* Vue-colored variant for the Experience (Vue) island. */
-@keyframes core-pulse-vue {
-  0%,
-  100% {
-    box-shadow: 0 0 22px -8px rgba(66, 184, 131, 0.55);
-  }
-  50% {
-    box-shadow: 0 0 34px -4px rgba(66, 184, 131, 0.9);
-  }
-}
-.core-pulse-vue {
-  animation: core-pulse-vue 3.2s ease-in-out infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
   [style*="tech-orbit"],
   [style*="tech-chip-in"],
   .orbit-anim,
-  .core-pulse,
-  .core-pulse-vue {
+  .core-pulse {
     animation: none !important;
   }
 }
