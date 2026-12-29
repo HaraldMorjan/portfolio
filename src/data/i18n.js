@@ -68,6 +68,25 @@ export const ui = {
       title: "Prototypes I've built",
       intro:
         "A selection of projects that show how I think and what I can ship. Every live demo gets the same treatment: push-to-deploy CI, a dedicated subdomain, and Cloudflare at the edge.",
+      delivery: {
+        title: "Packed on GitHub, delivered by Cloudflare",
+        intro:
+          "These are the prototypes I've built. Every merge to master sends a package down the line. Cloudflare Pages builds it and delivers it to its own address. Pick an app to follow its last delivery.",
+        open: (t) => `Follow ${t}`,
+        route: "GitHub repo and stack",
+        autoDeploy: ["Auto-deploy", "from master"],
+        from: "From",
+        to: "To",
+        commit: "Commit",
+        delivered: "Delivered",
+        waiting: "On its way",
+        openLive: "Open live page",
+        seeRepo: "See the repo",
+        again: "Send it again",
+        live: "Live",
+        screenshot: (t) => `Screenshot of ${t}`,
+        moreTitle: "Also on GitHub",
+      },
       shipping: {
         eyebrow: "How I ship",
         title: "Push to deploy, every time",
@@ -334,6 +353,25 @@ export const ui = {
       title: "Prototipos que he construido",
       intro:
         "Una selección de proyectos que muestran cómo pienso y lo que puedo entregar. Cada demo en vivo recibe el mismo tratamiento: CI push-to-deploy, subdominio dedicado y Cloudflare en el edge.",
+      delivery: {
+        title: "Empacado en GitHub, entregado por Cloudflare",
+        intro:
+          "Estos son los prototipos que he construido. Cada merge a master envía un paquete por la línea. Cloudflare Pages lo construye y lo entrega en su propia dirección. Elige una app para seguir su última entrega.",
+        open: (t) => `Seguir ${t}`,
+        route: "Repositorio de GitHub y stack",
+        autoDeploy: ["Deploy automático", "desde master"],
+        from: "De",
+        to: "Para",
+        commit: "Commit",
+        delivered: "Entregado",
+        waiting: "En camino",
+        openLive: "Abrir la app",
+        seeRepo: "Ver el repo",
+        again: "Enviar otra vez",
+        live: "En vivo",
+        screenshot: (t) => `Captura de ${t}`,
+        moreTitle: "También en GitHub",
+      },
       shipping: {
         eyebrow: "Cómo publico",
         title: "Push to deploy, siempre",
