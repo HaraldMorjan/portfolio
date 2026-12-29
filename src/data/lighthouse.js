@@ -23,7 +23,7 @@ export const lighthouse = {
   measuredAt: "2026-06-27",
   version: "12.8.2",
   // The deployed URL audited (used to build the live report link).
-  siteUrl: "https://haraldmorjan.dev",
+  siteUrl: "https://hmorjan.dev",
   // Optional hard override for the report link. When empty, a live PageSpeed
   // Insights analysis link is generated from siteUrl + formFactor.
   reportUrl: "",

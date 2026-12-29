@@ -1,0 +1,22 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+// Cloudflare Pages serves this with a 404 status. Without a top-level 404.html
+// it would return the homepage (status 200) for every unknown URL.
+// One page covers both languages, because it is served for any missing path.
+---
+
+<Layout title="404 - Page not found">
+  <main
+    id="main"
+    class="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center gap-4 px-4 text-center"
+  >
+    <p class="font-mono text-lg font-semibold text-muted">404</p>
+    <h1 class="text-4xl font-extrabold tracking-tight text-text">Page not found</h1>
+    <p class="text-lg text-muted" lang="es">Página no encontrada</p>
+    <p class="mt-4 flex gap-6 font-medium text-text">
+      <a class="underline underline-offset-4" href="/">Home</a>
+      <a class="underline underline-offset-4" href="/es/" lang="es" hreflang="es">Inicio</a>
+    </p>
+  </main>
+</Layout>

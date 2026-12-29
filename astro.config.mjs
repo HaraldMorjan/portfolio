@@ -12,7 +12,7 @@ import vue from '@astrojs/vue';
 export default defineConfig({
   // Update this to your real deployed domain. Used to build canonical and
   // Open Graph absolute URLs.
-  site: 'https://haraldmorjan.dev',
+  site: 'https://hmorjan.dev',
 
   vite: {
     plugins: [tailwindcss()],

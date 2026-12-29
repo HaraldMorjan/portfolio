@@ -1,11 +1,13 @@
 # Dev Portfolio
 
-[![Deploy](https://github.com/HaraldMorjan/portfolio/actions/workflows/deploy.yml/badge.svg?branch=master)](https://github.com/HaraldMorjan/portfolio/actions/workflows/deploy.yml)
+[![Build](https://github.com/HaraldMorjan/portfolio/actions/workflows/deploy.yml/badge.svg?branch=master)](https://github.com/HaraldMorjan/portfolio/actions/workflows/deploy.yml)
 [![Live](https://img.shields.io/website?url=https%3A%2F%2Fhmorjan.dev&label=hmorjan.dev)](https://hmorjan.dev)
 
 A modern, responsive developer portfolio built with [Astro](https://astro.build) and [Tailwind CSS v4](https://tailwindcss.com). The centerpiece is a categorized tech-stack showcase, with a dark/light theme toggle and a single-page anchored layout.
 
-Push to `master` deploys automatically to [hmorjan.dev](https://hmorjan.dev) via GitHub Actions → FTPS (DonDominio) → Cloudflare.
+Push to `master` deploys automatically to [hmorjan.dev](https://hmorjan.dev) via Cloudflare Pages. GitHub Actions checks that the build passes.
+
+Cloudflare Pages settings: production branch `master`, build command `npm run build`, output directory `dist`.
 
 ## Editing your content
 
