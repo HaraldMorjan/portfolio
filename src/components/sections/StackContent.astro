@@ -1,29 +1,96 @@
 ---
-import { getPortfolio } from "../../data/portfolio";
+import { getPortfolio, projectLiveHost } from "../../data/portfolio";
 import { getUi, DEFAULT_LANG } from "../../data/i18n.js";
-import TechExplorer from "../react/TechExplorer.jsx";
+import { resolveTech } from "../../data/techIcons.js";
+import { LINKS, WORD_STICKERS, FIRST_SIDE } from "../../data/stackLinks.js";
+import StickerStack from "../react/StickerStack.jsx";
 
 const { lang = DEFAULT_LANG } = Astro.props;
-const { techStack } = getPortfolio(lang);
+const { techStack, projects, experience } = getPortfolio(lang);
+const english = getPortfolio(DEFAULT_LANG).techStack;
 const t = getUi(lang).stack;
 
-const explorerStrings = {
-  all: t.all,
-  search: t.search,
-  builtWith: t.builtWith,
-  liveState: t.liveState,
-  showing: t.showing,
-  technologies: t.technologies,
-  noMatches: t.noMatches,
+// Both languages list the categories in the same order, so the English name at
+// the same position gives the side of the cables view and the place in it.
+const items = techStack.flatMap(({ category, description, items: names }, i) => {
+  const rank = FIRST_SIDE.indexOf(english[i].category);
+  return names.map((name) => {
+    const word = WORD_STICKERS[name];
+    const logo = word ? null : resolveTech(name);
+    return {
+      name,
+      category,
+      description,
+      icon: logo?.path,
+      // JavaScript's yellow needs its black letters.
+      back: name === "JavaScript" ? "#161616" : undefined,
+      color: word ?? `#${logo?.hex ?? "1f3320"}`,
+      side: rank < 0 ? 1 : 0,
+      rank,
+    };
+  });
+});
+
+const repoOf = (project) => project.repoUrl.split("/").at(-1).toLowerCase();
+const yearsOf = (period) => {
+  const [from, to] = period.split(/\s*[-\u2013]\s*/).map((part) => part.match(/\d{4}/)?.[0] ?? part);
+  return from === to ? from : `${from} ${t.to} ${to}`;
 };
+
+// Every place a cable can end, and only those with a cable are drawn.
+const live = projects.filter(projectLiveHost);
+const allEnds = [
+  ...live.map((p) => ({ id: repoOf(p), label: p.title, title: p.title, kind: t.kinds.live, url: p.liveUrl })),
+  ...projects
+    .filter((p) => !projectLiveHost(p))
+    .map((p) => ({ id: repoOf(p), label: p.title, title: p.title, kind: t.kinds.repo, url: p.repoUrl })),
+  { id: "site", label: t.site, title: t.site, kind: t.kinds.site },
+  ...experience
+    .map((job, i) => ({ id: `role:${i}`, label: t.roles[i] ?? job.role, title: job.role, years: yearsOf(job.period) }))
+    .reverse(),
+  { id: "other", label: t.other, title: t.other, kind: t.kinds.other },
+];
+const linksOf = (name) => (LINKS[name] ?? ["other"]).flatMap((id) => (id === "live" ? live.map(repoOf) : id));
+const used = new Set(items.flatMap((item) => linksOf(item.name)));
+const ends = allEnds.filter((end) => used.has(end.id));
+
+const cables = items.flatMap((item, i) =>
+  ends.flatMap((end, j) => (linksOf(item.name).includes(end.id) ? { item: i, end: j } : [])),
+);
+
+const jobs = ends.filter((end) => end.id.startsWith("role:")).length;
+const { technologies, cables: cablesWord, pick, back, showAll, builtWith } = t;
 ---
 
-<div class="max-w-2xl">
-  <h2 class="text-sm font-semibold uppercase tracking-widest text-accent">
-    {t.eyebrow}
-  </h2>
-  <p class="mt-2 text-3xl font-bold text-text">{t.title}</p>
-  <p class="mt-3 text-lg text-muted">{t.intro}</p>
+<div class="top">
+  <h2>{t.title}</h2>
+  <p>{t.intro}</p>
 </div>
 
-<TechExplorer client:visible groups={techStack} strings={explorerStrings} />
+<StickerStack
+  client:visible
+  items={items}
+  ends={ends}
+  cables={cables}
+  counts={t.counts(items.length, live.length, jobs)}
+  strings={{ technologies, cables: cablesWord, pick, back, showAll, builtWith }}
+/>
+
+<style>
+  .top {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 16px 48px;
+    align-items: end;
+    margin-bottom: 40px;
+    color: var(--text);
+    font: 500 18px/1.45 Barlow, "Helvetica Neue", Arial, sans-serif;
+  }
+  .top h2 {
+    font: 900 clamp(46px, 6.4vw, 62px) / 0.88 "Big Shoulders Display", Impact, sans-serif;
+    text-wrap: balance;
+  }
+  .top p {
+    max-width: 46ch;
+  }
+</style>

@@ -89,6 +89,14 @@
                     "Hostgator",
                     "Dondominio"
                 ]
+            },
+            {
+                "category": "AI tools",
+                "description": "Help me write and review code. I decide what ships.",
+                "items": [
+                    "Claude",
+                    "Cursor"
+                ]
             }
         ],
         "projects": [
@@ -409,6 +417,14 @@
                 "items": [
                     "Hostgator",
                     "Dondominio"
+                ]
+            },
+            {
+                "category": "Herramientas de IA",
+                "description": "Me ayudan a escribir y revisar código. Yo decido qué se publica.",
+                "items": [
+                    "Claude",
+                    "Cursor"
                 ]
             }
         ],
