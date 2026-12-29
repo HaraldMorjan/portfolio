@@ -76,15 +76,15 @@ export const ui = {
         steps: [
           {
             title: "Push",
-            description: "A merge to master triggers GitHub Actions in each repo.",
+            description: "A merge to master triggers Cloudflare Pages in each repo.",
           },
           {
             title: "Build",
-            description: "CI installs dependencies and runs the production build.",
+            description: "Cloudflare installs dependencies and runs the production build, and GitHub Actions checks it too.",
           },
           {
             title: "Deploy",
-            description: "FTPS uploads dist/ to the matching folder on DonDominio.",
+            description: "Cloudflare Pages publishes dist/ to its global network.",
           },
           {
             title: "Live",
@@ -99,12 +99,12 @@ export const ui = {
             "Spinning up a new project means wiring DNS and edge settings too — the same checklist every time, not a one-off for the portfolio.",
           items: [
             {
-              label: "Wildcard DNS",
-              detail: "Proxied * CNAME to DonDominio — one subdomain per product, no nested paths.",
+              label: "One subdomain per product",
+              detail: "A proxied CNAME points each subdomain to its own Pages project, no nested paths.",
             },
             {
               label: "HTTPS at the edge",
-              detail: "Flexible SSL plus Always Use HTTPS; origin stays on shared hosting.",
+              detail: "Cloudflare issues the certificates and serves the files, with no separate origin server.",
             },
             {
               label: "DDoS protection",
@@ -112,7 +112,7 @@ export const ui = {
             },
             {
               label: "DNS-only exceptions",
-              detail: "MX, SPF, and FTP stay grey-cloud so mail and CI deploys keep working.",
+              detail: "MX and SPF stay outside the proxy so mail keeps working.",
             },
           ],
           everyProject: "Every live project below uses this same edge setup.",
@@ -342,15 +342,15 @@ export const ui = {
         steps: [
           {
             title: "Push",
-            description: "Un merge a master dispara GitHub Actions en cada repo.",
+            description: "Un merge a master dispara Cloudflare Pages en cada repo.",
           },
           {
             title: "Build",
-            description: "CI instala dependencias y ejecuta el build de producción.",
+            description: "Cloudflare instala dependencias y ejecuta el build de producción, y GitHub Actions también lo comprueba.",
           },
           {
             title: "Deploy",
-            description: "FTPS sube dist/ a la carpeta correspondiente en DonDominio.",
+            description: "Cloudflare Pages publica dist/ en su red global.",
           },
           {
             title: "Live",
@@ -365,12 +365,12 @@ export const ui = {
             "Levantar un proyecto nuevo incluye DNS y edge — la misma checklist cada vez, no un arreglo puntual del portafolio.",
           items: [
             {
-              label: "DNS wildcard",
-              detail: "CNAME * proxied a DonDominio — un subdominio por producto, sin rutas anidadas.",
+              label: "Un subdominio por producto",
+              detail: "Un CNAME proxied dirige cada subdominio a su propio proyecto de Pages, sin rutas anidadas.",
             },
             {
               label: "HTTPS en el edge",
-              detail: "SSL Flexible y Always Use HTTPS; el origen sigue en hosting compartido.",
+              detail: "Cloudflare emite los certificados y sirve los archivos, sin un servidor de origen aparte.",
             },
             {
               label: "Protección DDoS",
@@ -378,7 +378,7 @@ export const ui = {
             },
             {
               label: "Excepciones DNS only",
-              detail: "MX, SPF y FTP en grey-cloud para que correo y deploys CI sigan funcionando.",
+              detail: "MX y SPF quedan fuera del proxy para que el correo siga funcionando.",
             },
           ],
           everyProject: "Cada proyecto en vivo abajo usa esta misma configuración edge.",

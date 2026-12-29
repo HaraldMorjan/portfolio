@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://haraldmorjan.dev/sitemap-index.xml
+Sitemap: https://hmorjan.dev/sitemap-index.xml
