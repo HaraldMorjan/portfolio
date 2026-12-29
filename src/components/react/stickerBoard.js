@@ -91,7 +91,7 @@ export function createBoard({ items, ends, cables, els }) {
     narrow = W < NARROW;
     sizes = els.stickers.map((e) => ({ w: e.offsetWidth, h: e.offsetHeight }));
     const small = W < 660;
-    const shrink = small ? 1 : clamp(W / 976, 0.72, 1);
+    const shrink = small ? 1 : clamp(Math.min(W / 976, H / 720), 0.7, 1);
     spots = laptopSpots(items, small).map((s, i) => {
       const scale = s.scale * shrink;
       const half = (sizes[i].w * scale) / 2 + 10;
@@ -205,7 +205,7 @@ export function createBoard({ items, ends, cables, els }) {
         y = side ? H - 108 : 108;
         ex = sx;
         ey = sy - dir * 56;
-        const bend = dir * (88 + c.k * 7);
+        const bend = (ey - y) * (0.45 + c.k * 0.036);
         curve = `C${x + c.sway} ${y + bend} ${ex + c.sway} ${ey - bend} `;
       }
       const [edge, core, plug] = el.children;
