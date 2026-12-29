@@ -154,7 +154,8 @@ export const ui = {
       viewDemo: (t) => `View the ${t} live demo`,
     },
     experience: {
-      title: "Five badges in twelve years",
+      title: "Five badges in {years} years",
+      numbers: { 12: "twelve", 13: "thirteen", 14: "fourteen", 15: "fifteen", 16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen", 20: "twenty" },
       intro:
         "Every role I've had at Plus Technologies & Innovations has a badge, hung from the months I held it. Pick a badge to read about that role, or drag the yellow line.",
       board: {
@@ -449,7 +450,8 @@ export const ui = {
       viewDemo: (t) => `Ver la demo en vivo de ${t}`,
     },
     experience: {
-      title: "Cinco credenciales en doce años",
+      title: "Cinco credenciales en {years} años",
+      numbers: { 12: "doce", 13: "trece", 14: "catorce", 15: "quince", 16: "dieciséis", 17: "diecisiete", 18: "dieciocho", 19: "diecinueve", 20: "veinte" },
       intro:
         "Cada puesto que he tenido en Plus Technologies & Innovations tiene su credencial, colgada de los meses en que lo ocupé. Elige una credencial para leer sobre ese puesto, o arrastra la línea amarilla.",
       board: {

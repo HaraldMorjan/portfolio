@@ -26,6 +26,12 @@ const logos = {
   JSON: siJson,
 };
 
+// Official brand color of each logo. JavaScript's yellow needs its black letters.
+const iconOf = (logo) =>
+  logo
+    ? { path: logo.path, color: `#${logo.hex}`, back: logo.title === "JavaScript" ? "#161616" : undefined }
+    : null;
+
 // Both languages list the skills in the same order, so the English name at the
 // same position gives the track and the logo.
 const roles = experience.map((item, i) => ({
@@ -33,15 +39,22 @@ const roles = experience.map((item, i) => ({
   look: ROLE_LOOKS[i % ROLE_LOOKS.length],
   skills: (item.skills ?? []).map((name, j) => {
     const key = english[i]?.skills?.[j] ?? name;
-    return { name, track: trackOf(key), icon: logos[key]?.path ?? null };
+    return { name, track: trackOf(key), icon: iconOf(logos[key]) };
   }),
 }));
 
 const now = new Date();
+
+// "Five badges in twelve years": the number follows today's date.
+const firstMonth = Date.parse(`${english.at(-1).period.split(/\s*[-\u2013]\s*/)[0]} 1`);
+const start = new Date(firstMonth);
+const startMonth = start.getFullYear() * 12 + start.getMonth();
+const years = Math.floor((now.getFullYear() * 12 + now.getMonth() - startMonth + 1) / 12);
+const title = t.title.replace("{years}", t.numbers[years] ?? years);
 ---
 
 <div class="top">
-  <h2>{t.title}</h2>
+  <h2 data-years-since={startMonth} data-title={t.title} data-numbers={JSON.stringify(t.numbers)}>{title}</h2>
   <p>{t.intro}</p>
 </div>
 
@@ -52,6 +65,17 @@ const now = new Date();
   strings={t.board}
   builtAt={now.getFullYear() * 12 + now.getMonth()}
 />
+
+<script>
+  // The page is built once, so the visitor's date sets the number of years.
+  const today = new Date();
+  for (const heading of document.querySelectorAll<HTMLElement>("[data-years-since]")) {
+    const { yearsSince, title = "", numbers = "{}" } = heading.dataset;
+    const months = today.getFullYear() * 12 + today.getMonth() - Number(yearsSince) + 1;
+    const years = Math.floor(months / 12);
+    heading.textContent = title.replace("{years}", JSON.parse(numbers)[years] ?? String(years));
+  }
+</script>
 
 <style>
   .top {

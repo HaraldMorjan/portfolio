@@ -23,6 +23,10 @@ const monthOf = (text) => {
   const [name, year] = text.trim().split(/\s+/);
   return Number(year) * 12 + MONTHS[name.slice(0, 3).toLowerCase()];
 };
+const logosOf = (skills) => {
+  const icons = skills.map((s) => s.icon).filter(Boolean);
+  return icons.filter((icon, i) => icons.findIndex((other) => other.path === icon.path) === i);
+};
 const plural = (n, [one, many]) => `${n} ${n === 1 ? one : many}`;
 
 const thisMonth = ref(props.builtAt);
@@ -54,7 +58,7 @@ const items = computed(() =>
           ? { label: text.slice(0, cut), text: text.slice(cut + 2) }
           : { label: "", text };
       }),
-      logos: [...new Set(role.skills.map((s) => s.icon).filter(Boolean))],
+      logos: logosOf(role.skills),
     };
   }),
 );
@@ -75,7 +79,7 @@ const clips = (track) =>
       i,
       item,
       names: skills.map((s) => s.name),
-      logos: [...new Set(skills.map((s) => s.icon).filter(Boolean))].slice(0, 5),
+      logos: logosOf(skills).slice(0, 5),
     }];
   });
 const board = computed(() => props.tracks.map((track) => ({ track, clips: clips(track) })));
@@ -261,7 +265,7 @@ onBeforeUnmount(() => {
               :class="['clip', { on: clip.i === active, off: faded(clip.names) }]"
               :style="{ ...colors(clip.item), ...span(clip.item) }"
             >
-              <svg v-for="logo in clip.logos" :key="logo" viewBox="0 0 24 24" aria-hidden="true"><path :d="logo" /></svg>
+              <svg v-for="logo in clip.logos" :key="logo.path" viewBox="0 0 24 24" aria-hidden="true"><path :d="logo.path" /></svg>
               <span v-if="clip.item.end - clip.item.start > (clip.logos.length ? 40 : 12)">{{ plural(clip.names.length, t.skill) }}</span>
             </div>
           </div>
@@ -310,7 +314,13 @@ onBeforeUnmount(() => {
             <strong>{{ items[i].role }}</strong>
             <span class="when">{{ items[i].years }}</span>
             <span class="logos">
-              <svg v-for="logo in items[i].logos.slice(0, 5)" :key="logo" viewBox="0 0 24 24" aria-hidden="true"><path :d="logo" /></svg>
+              <svg
+                v-for="logo in items[i].logos.slice(0, 5)"
+                :key="logo.path"
+                :style="{ fill: logo.color, background: logo.back }"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              ><path :d="logo.path" /></svg>
             </span>
           </span>
         </button>
@@ -331,7 +341,9 @@ onBeforeUnmount(() => {
         <ul class="skills">
           <li v-for="s in current.skills" :key="s.name">
             <button type="button" :aria-pressed="skill === s.name" @click="toggleSkill(s.name)">
-              <svg v-if="s.icon" viewBox="0 0 24 24" aria-hidden="true"><path :d="s.icon" /></svg>{{ s.name }}
+              <span v-if="s.icon" class="tile">
+                <svg :style="{ fill: s.icon.color, background: s.icon.back }" viewBox="0 0 24 24" aria-hidden="true"><path :d="s.icon.path" /></svg>
+              </span>{{ s.name }}
             </button>
           </li>
         </ul>
@@ -390,7 +402,7 @@ onBeforeUnmount(() => {
 .scrub input::-webkit-slider-thumb { appearance: none; width: 1px; height: 200px; }
 .scrub input::-moz-range-thumb { width: 1px; border: 0; }
 
-.badges { --w: min(170px, 18.6cqi); position: relative; height: 402px; }
+.badges { --w: min(170px, 18.6cqi); position: relative; height: 410px; }
 .badge { position: absolute; top: 0; left: calc(var(--x) - var(--w) / 2); width: var(--w); display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0; transition: opacity 0.3s; }
 .badge.on { z-index: 2; }
 .strap { width: 20px; height: var(--h); background: var(--b); border-inline: 1px solid color-mix(in srgb, var(--text) 45%, transparent); transition: height 0.55s cubic-bezier(0.3, 1.3, 0.5, 1); }
@@ -400,11 +412,12 @@ onBeforeUnmount(() => {
 .badge button:focus-visible { outline-color: var(--text); }
 .badge b { position: relative; display: block; height: 84px; background: var(--b); color: var(--f); font: 900 58px/88px var(--big); text-align: center; }
 .badge b::before { content: ""; position: absolute; left: 50%; top: 8px; width: 40px; height: 8px; margin-left: -20px; border-radius: 4px; background: var(--bg); }
-.badge button > span { display: flex; flex-direction: column; height: 154px; padding: 11px 12px; font-size: 15px; font-weight: 600; line-height: 1.2; }
+.badge button > span { display: flex; flex-direction: column; height: 162px; padding: 11px 12px; font-size: 15px; font-weight: 600; line-height: 1.2; }
 .badge strong { font: 900 22px/0.98 var(--big); }
 .badge button:hover strong { text-decoration: underline; text-underline-offset: 3px; }
 .when { margin-top: 5px; }
-.logos { display: flex; gap: 7px; margin-top: auto; color: #3b3b3b; }
+.logos { display: flex; gap: 7px; margin-top: auto; }
+.logos svg { width: 21px; height: 21px; }
 
 .panel { min-height: 500px; padding: 32px 34px; display: flex; flex-direction: column; background: var(--b); color: var(--f); scroll-margin: 88px 0 24px; transition: background-color 0.35s, color 0.35s; }
 .enter { animation: enter 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -417,6 +430,7 @@ h3 + .where { margin-top: 10px; }
 .points strong { display: block; font-size: 17px; font-weight: 800; }
 .skills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 22px; }
 .skills button { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 3px 10px; text-align: left; font-weight: 700; font-size: 15px; line-height: 1.2; background: color-mix(in srgb, currentColor 13%, transparent); }
+.tile { display: grid; place-items: center; flex: none; width: 24px; height: 24px; margin-left: -6px; background: #fff; }
 .skills button:hover { background: color-mix(in srgb, currentColor 26%, transparent); }
 .skills [aria-pressed="true"] { outline: 3px solid currentColor; outline-offset: -3px; }
 .vue { display: flex; align-items: center; gap: 7px; margin-top: auto; padding-top: 22px; font-size: 15px; font-weight: 600; }
