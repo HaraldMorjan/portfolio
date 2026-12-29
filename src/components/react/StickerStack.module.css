@@ -1,0 +1,289 @@
+.root {
+  --big: "Big Shoulders Display", Impact, sans-serif;
+  container-type: inline-size;
+  color: var(--text);
+  font: 500 17px/1.45 Barlow, "Helvetica Neue", Arial, sans-serif;
+}
+.root button {
+  cursor: pointer;
+}
+.root :focus-visible {
+  outline: 3px solid #ffd23e;
+  outline-offset: 3px;
+}
+
+/* The laptop lid, which turns into the patch panel */
+.panel {
+  position: relative;
+  height: 720px;
+  overflow: hidden;
+  background: #3a403c;
+  color: #fff;
+  border-radius: 26px 26px 8px 8px;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background 0.7s, border-radius 0.7s;
+}
+.panel[data-view="cables"] {
+  background: #17201a;
+  border-radius: 0;
+}
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 112px;
+  margin-top: -56px;
+  background: #2c3a31;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.panel[data-view="cables"]::before {
+  opacity: 1;
+}
+.hinge {
+  height: 16px;
+  margin: 0 9%;
+  background: #1c201d;
+  border-radius: 0 0 8px 8px;
+  transition: transform 0.5s, opacity 0.3s;
+}
+.hinge[data-view="cables"] {
+  transform: translateY(-16px);
+  opacity: 0;
+}
+
+.sticker {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  z-index: 1;
+  transform-origin: 0 0;
+  transform: rotate(var(--a)) scale(var(--s)) translate(-50%, -50%);
+}
+.panel[data-ready] .sticker {
+  left: 0;
+  top: 0;
+}
+.panel[data-view="laptop"] .sticker {
+  cursor: grab;
+  touch-action: pan-y; /* a finger can still scroll the page */
+  filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.45));
+}
+.panel[data-view="laptop"] .sticker[data-held] {
+  cursor: grabbing;
+  filter: drop-shadow(0 16px 12px rgb(0 0 0 / 0.5));
+}
+.sticker > span {
+  display: block;
+  transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.sticker:is(:hover, :focus-visible) > span {
+  scale: 1.09;
+}
+.sticker svg {
+  display: block;
+  overflow: visible;
+  width: 96px;
+  height: 96px;
+  max-width: none;
+}
+.word {
+  display: block;
+  padding: 12px 16px 13px;
+  border: 6px solid #fff;
+  font: 900 38px/1 var(--big);
+  white-space: nowrap;
+}
+
+.name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 70;
+  width: var(--name-width);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.panel[data-view="cables"] .name {
+  opacity: 1;
+  transition-delay: 0.6s;
+}
+.panel[data-view="cables"] .name[data-off] {
+  opacity: 0.32;
+}
+.tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 95;
+  padding: 2px 9px;
+  background: #ffd23e;
+  color: #111;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+.tip[data-on] {
+  opacity: 1;
+}
+
+.cables {
+  position: absolute;
+  inset: 0;
+  z-index: 75;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.cables path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.socket {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 78;
+  translate: -50% -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.12;
+  text-align: center;
+}
+.panel[data-view="laptop"] .socket {
+  visibility: hidden;
+}
+.socket[data-off] {
+  opacity: 0.35;
+}
+.socket i {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0;
+  background: #000;
+  border: 4px solid #aebdb2;
+  border-radius: 50%;
+}
+.socket[aria-pressed="true"] i {
+  border-color: #ffd23e;
+}
+.socket:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.under {
+  display: flex;
+  gap: 28px;
+  justify-content: space-between;
+  align-items: flex-start;
+  min-height: 138px;
+  margin-top: 26px;
+}
+.info h3 {
+  font: 900 46px/0.92 var(--big);
+}
+.info p {
+  margin-top: 8px;
+  font-weight: 600;
+}
+.info ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 14px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.info a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.buttons {
+  display: flex;
+  flex: none;
+  gap: 10px;
+}
+.buttons button {
+  min-height: 44px;
+  padding: 0 18px;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 700;
+}
+.buttons button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.by {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 14px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.by svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+/* Same limit as NARROW in stickerBoard.js */
+@container (max-width: 899.98px) {
+  .panel {
+    height: 800px;
+  }
+  .panel::before {
+    inset: 0 auto 0 50%;
+    width: 122px;
+    height: 100%;
+    margin: 0 0 0 -61px;
+  }
+  .name {
+    font-size: 11.5px;
+    line-height: 1;
+  }
+  .socket {
+    flex-direction: row;
+    font-size: 12.5px;
+  }
+  .socket i {
+    margin: 0 -10px;
+  }
+  .socket span {
+    padding: 0 16px;
+  }
+}
+@container (max-width: 659.98px) {
+  .panel:not([data-ready]) .sticker {
+    left: var(--x-small);
+    top: var(--y-small);
+    transform: rotate(var(--a)) scale(var(--s-small)) translate(-50%, -50%);
+  }
+  .under {
+    flex-direction: column;
+  }
+  .buttons {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .root * {
+    transition: none !important;
+  }
+}
