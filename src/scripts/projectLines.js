@@ -4,7 +4,7 @@ import { formatDelivered } from "../data/deliveries.js";
 import { barcode } from "./barcode.js";
 import { paint } from "./projectArt.js";
 
-const STACKED_BELOW = 1100; // keep in sync with the container queries
+const STACKED_BELOW = 940; // keep in sync with the container queries
 const REPLAY_SPEED = 5;
 const LANE = 16.5;
 

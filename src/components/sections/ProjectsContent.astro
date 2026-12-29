@@ -186,7 +186,7 @@ const link = { target: "_blank", rel: "noopener noreferrer" };
     }
 </div>
 
-<div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+<div class="mt-10">
     <HowIShipContent lang={lang} />
 </div>
 
@@ -199,8 +199,7 @@ const link = { target: "_blank", rel: "noopener noreferrer" };
 <style>
     .delivery {
       container-type:inline-size;
-      background:#111;
-      color:#fff;
+      color:var(--text);
       font:500 17px/1.45 Barlow,"Helvetica Neue",Arial,sans-serif;
       --big:"Big Shoulders Display",Impact,sans-serif;
     }
@@ -222,7 +221,7 @@ const link = { target: "_blank", rel: "noopener noreferrer" };
       vertical-align:-.2em;
     }
     .top {
-      padding:clamp(40px,5cqi,64px) clamp(16px,2.7cqi,36px) 28px;
+      padding-bottom:40px;
       display:grid;
       grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);
       gap:16px 48px;
@@ -691,58 +690,59 @@ const link = { target: "_blank", rel: "noopener noreferrer" };
       height:100%;
       overflow:visible;
     }
-    @container (min-width:1500px) {
-      .nm {
-        right:520px;
-      }
-      .rt {
-        right:560px;
-      }
-      .pc {
-        right:60px;
-        width:400px;
-      }
-    }
-    @container (min-width:1100px) and (max-width:1180px) {
+    /* The section shares the site's 5xl column, so this is the desktop size. */
+    @container (min-width:940px) {
       .pl {
-        min-width:62px;
+        min-width:56px;
       }
       .op span {
-        font-size:36px;
+        font-size:34px;
       }
-      .pc {
-        right:22px;
-        width:316px;
+      .nm {
+        left:24px;
+        right:374px;
       }
       .nm h3 {
-        font-size:clamp(44px,5.6cqi,66px);
+        font-size:60px;
       }
       .nm p {
         font-size:17px;
       }
+      .rt {
+        left:24px;
+        right:380px;
+        align-items:center;
+      }
+      .sp {
+        width:36px;
+        height:36px;
+      }
+      .sp em {
+        font-size:14px;
+        top:42px;
+      }
+      .sp:nth-child(even) em {
+        bottom:42px;
+      }
+      .pc {
+        right:20px;
+        width:304px;
+      }
       .to a {
         font-size:22px;
       }
-      .rt {
-        left:24px;
-        right:400px;
+      .fr a {
+        font-stretch:84%;
       }
-      .nm {
-        left:24px;
-        right:384px;
+      .hd {
+        font-size:14px;
+        font-stretch:84%;
       }
       .ag {
         left:24px;
       }
-      .sp em {
-        font-size:14px;
-      }
-      .sp {
-        width:38px;
-        height:38px;
-      }
     }
-    @container (max-width:1099px) {
+    @container (max-width:939px) {
       .top {
         grid-template-columns:minmax(0,1fr);
       }
@@ -770,7 +770,7 @@ const link = { target: "_blank", rel: "noopener noreferrer" };
         transform:none;
         left:9px;
         top:12px;
-        font-size:42px;
+        font-size:38px;
         padding:2px 7px 6px;
       }
       .bo {
@@ -839,7 +839,7 @@ const link = { target: "_blank", rel: "noopener noreferrer" };
       }
     }
     .more {
-      padding:30px clamp(16px,2.7cqi,36px) 44px;
+      padding-top:36px;
       display:grid;
       grid-template-columns:minmax(0,1fr) minmax(0,3fr);
       gap:16px 48px;
