@@ -16,7 +16,7 @@ export const signatureLight = {
   bg: "#fcfdfc",
   surface: "#f2f8f2",
   text: "#1f3320",
-  muted: "#638364",
+  muted: "#567458",
   border: "#d9e8da",
   accent: SIGNATURE_GREEN,
   accentStrong: SIGNATURE_GREEN_STRONG,

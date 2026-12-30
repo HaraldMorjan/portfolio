@@ -1,64 +1,223 @@
 ---
+// The page's Lighthouse scores, lit by a lamp, and the last links of the page.
+// The numbers come from src/data/lighthouse.js.
 import { getPortfolio } from "../data/portfolio";
 import { getUi, DEFAULT_LANG } from "../data/i18n.js";
-import LighthouseBadge from "./LighthouseBadge.astro";
-import {
-  siAstro,
-  siReact,
-  siVuedotjs,
-  siTailwindcss,
-} from "simple-icons";
+import { lighthouse, reportUrl } from "../data/lighthouse.js";
 
 const { lang = DEFAULT_LANG } = Astro.props;
 const { profile } = getPortfolio(lang);
-const t = getUi(lang).footer;
+const ui = getUi(lang);
+const t = ui.lighthouse;
 
 const year = new Date().getFullYear();
-
-// The actual stack this site is built with — shown as brand logos.
-const builtWith = [
-  { name: "Astro", href: "https://astro.build", icon: siAstro },
-  { name: "React", href: "https://react.dev", icon: siReact },
-  { name: "Vue", href: "https://vuejs.org", icon: siVuedotjs },
-  { name: "Tailwind CSS", href: "https://tailwindcss.com", icon: siTailwindcss },
+const link = { target: "_blank", rel: "noopener noreferrer" };
+const measured = new Intl.DateTimeFormat(ui.htmlLang, { dateStyle: "long", timeZone: "UTC" }).format(
+  new Date(lighthouse.measuredAt),
+);
+const scores = [
+  { label: t.perf, score: lighthouse.scores.performance },
+  { label: t.a11y, score: lighthouse.scores.accessibility },
+  { label: t.bp, score: lighthouse.scores.bestPractices },
+  { label: t.seo, score: lighthouse.scores.seo },
 ];
 ---
 
-<footer class="border-t border-border">
-  <div class="mx-auto max-w-5xl px-4 pt-8 sm:px-6">
-    <LighthouseBadge lang={lang} />
+<footer>
+  <div class="night" data-lighthouse>
+    <canvas aria-hidden="true"></canvas>
+    {
+      /* The same text twice: always readable, and bright under the beam. */
+      ["dim", "lit"].map((layer) => (
+        <div class={layer} aria-hidden={layer === "lit" ? "true" : undefined}>
+          <div class="col">
+            {layer === "dim" && <i class="lamp" aria-hidden="true" />}
+            <div>
+              <p class="title">{t.title}</p>
+              <p class="note">{t.note(measured)}</p>
+            </div>
+            <ul>
+              {scores.map(({ label, score }) => (
+                <li>
+                  <b>{score}</b>
+                  <span>{label}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ))
+    }
   </div>
-  <div
-    class="mx-auto mt-2 flex max-w-5xl flex-col items-center justify-between gap-3 border-t border-border/60 px-4 py-8 text-sm text-muted sm:flex-row sm:px-6"
-  >
-    <p>&copy; {year} {profile.name}. {t.rights}</p>
-    <div class="flex items-center gap-2.5 font-mono">
-      <span>{t.builtWith}</span>
-      <ul class="flex items-center gap-2.5">
-        {
-          builtWith.map((tech) => (
-            <li>
-              <a
-                href={tech.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={tech.name}
-                aria-label={tech.name}
-                class="group inline-flex items-center"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  class="h-[1.15rem] w-[1.15rem] opacity-80 transition group-hover:-translate-y-0.5 group-hover:opacity-100"
-                  style={`fill: #${tech.icon.hex}`}
-                  aria-hidden="true"
-                >
-                  <path d={tech.icon.path} />
-                </svg>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
+
+  <div class="last">
+    <p>&copy; {year} {profile.name}</p>
+    <a href={reportUrl()} {...link}>{t.runIt}</a>
+    <a href="https://github.com/HaraldMorjan/portfolio" {...link}>{ui.footer.code}</a>
+    <button type="button" data-to-top>{ui.footer.toTop}</button>
   </div>
 </footer>
+
+<script>
+  import { startLighthouseBeam } from "../scripts/lighthouseBeam.js";
+
+  document.querySelectorAll("[data-lighthouse]").forEach(startLighthouseBeam);
+  document.querySelectorAll("[data-to-top]").forEach((button) =>
+    button.addEventListener("click", () => {
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: calm ? "instant" : "smooth" });
+    }),
+  );
+</script>
+
+<style>
+  footer {
+    font: 500 17px/1.45 Barlow, "Helvetica Neue", Arial, sans-serif;
+    --big: "Big Shoulders Display", Impact, sans-serif;
+  }
+  .night {
+    position: relative;
+    height: 300px;
+    overflow: hidden;
+    border-top: 1px solid var(--border);
+    background:
+      radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--accent) 24%, #101810) 1.2px, transparent 0) 50% 0 / 24px 24px,
+      color-mix(in srgb, var(--accent) 6%, #060a06);
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .dim,
+  .lit {
+    position: absolute;
+    inset: 0;
+  }
+  .dim {
+    color: #7f9a82;
+  }
+  .lit {
+    color: #f6ffee;
+    pointer-events: none;
+    mask-image: linear-gradient(transparent, transparent);
+  }
+  .lit b {
+    text-shadow: 0 0 26px color-mix(in srgb, var(--accent) 45%, rgb(200 255 190 / 0.7));
+  }
+  .col {
+    position: relative;
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 40px;
+    align-items: center;
+    max-width: 64rem;
+    height: 100%;
+    margin: auto;
+    padding: 0 24px 0 60px;
+  }
+  .lamp {
+    position: absolute;
+    left: 0;
+    bottom: 34px;
+  }
+  .title {
+    font: 900 54px/0.9 var(--big);
+  }
+  .note {
+    margin-top: 12px;
+    font-weight: 600;
+  }
+  ul {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  b {
+    display: block;
+    font: 900 104px/0.9 var(--big);
+    font-variant-numeric: tabular-nums;
+  }
+  li span {
+    font-weight: 700;
+  }
+  .last {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 28px;
+    max-width: 64rem;
+    margin: auto;
+    padding: 14px 24px 22px;
+    font-weight: 700;
+  }
+  .last p {
+    margin-right: auto;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .last a,
+  .last button {
+    font-weight: 700;
+    line-height: 44px;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
+  }
+  .last a:hover,
+  .last button:hover {
+    text-decoration-color: currentColor;
+  }
+  footer :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  /* Keep the links clear of the round buttons in the corner. */
+  @media (max-width: 1180px) {
+    .last {
+      padding-right: 96px;
+    }
+  }
+  @media (max-width: 1080px) {
+    .night {
+      height: auto;
+    }
+    .dim {
+      position: relative;
+    }
+    .col {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+      padding: 36px 96px 76px 60px;
+    }
+    .lamp {
+      left: 26px;
+    }
+    ul {
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: 20px 34px;
+    }
+    b {
+      font-size: 88px;
+    }
+  }
+  @media (max-width: 639px) {
+    .col {
+      padding: 36px 16px 84px;
+    }
+    li {
+      width: calc(50% - 17px);
+    }
+    .last {
+      gap: 0 24px;
+      padding: 14px 96px 22px 16px;
+    }
+    .last p {
+      width: 100%;
+    }
+  }
+</style>

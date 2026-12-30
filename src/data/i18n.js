@@ -196,18 +196,17 @@ export const ui = {
       },
     },
     footer: {
-      rights: "All rights reserved.",
-      builtWith: "Built with",
+      code: "See the code of this page",
+      toTop: "Back to top",
     },
     lighthouse: {
       title: "Lighthouse",
       perf: "Performance",
       a11y: "Accessibility",
-      bp: "Best Practices",
+      bp: "Best practices",
       seo: "SEO",
-      note: "Measured with Lighthouse",
-      caption: "audited",
-      viewReport: "Run a live audit on PageSpeed Insights",
+      note: (date) => `Google's page test, run on the desktop version of this page on ${date}.`,
+      runIt: "Run the test yourself",
     },
     dev: {
       windowTitle: "portfolio",
@@ -482,8 +481,8 @@ export const ui = {
       },
     },
     footer: {
-      rights: "Todos los derechos reservados.",
-      builtWith: "Hecho con",
+      code: "Ver el código de esta página",
+      toTop: "Volver arriba",
     },
     lighthouse: {
       title: "Lighthouse",
@@ -491,9 +490,8 @@ export const ui = {
       a11y: "Accesibilidad",
       bp: "Buenas prácticas",
       seo: "SEO",
-      note: "Medido con Lighthouse",
-      caption: "auditado",
-      viewReport: "Ejecuta una auditoría en vivo en PageSpeed Insights",
+      note: (date) => `La prueba de Google para páginas web, hecha en la versión de escritorio de esta página el ${date}.`,
+      runIt: "Haz la prueba tú mismo",
     },
     dev: {
       windowTitle: "portafolio",
