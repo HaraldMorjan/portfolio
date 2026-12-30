@@ -11,31 +11,41 @@ export const ROLE_LOOKS = [
   { bg: "#c9e4ff", fg: "#06264a", x: 10.4, xSmall: 10, drop: 42 },
 ];
 
-// Track of each skill, by its English name. Unlisted skills go to "frontend".
+// The four channels of the console, in order, with the color of their lights and
+// their skills by English name. Unlisted skills go to "frontend".
 export const TRACKS = {
-  leadership: [
-    "Agile Methodologies",
-    "Software Architecture",
-    "Technical Leadership",
-    "Scrum",
-    "Team Mentoring",
-    "Systems Engineering",
-  ],
-  backend: [
-    "SignalR",
-    ".NET Framework",
-    "Azure DevOps Services",
-    "Microsoft SQL Server",
-    "RESTful Architecture",
-    "C#",
-  ],
-  frontend: [],
-  mobile: [
-    "Mobile User Experience",
-    "Mobile Application Development",
-    "Usability Engineering",
-  ],
+  frontend: { color: "#59d0ff", skills: [] },
+  backend: {
+    color: "#8ee06f",
+    skills: [
+      "SignalR",
+      ".NET Framework",
+      "Azure DevOps Services",
+      "Microsoft SQL Server",
+      "RESTful Architecture",
+      "C#",
+    ],
+  },
+  leadership: {
+    color: "#ffd23e",
+    skills: [
+      "Agile Methodologies",
+      "Software Architecture",
+      "Technical Leadership",
+      "Scrum",
+      "Team Mentoring",
+      "Systems Engineering",
+    ],
+  },
+  mobile: {
+    color: "#ff9d6b",
+    skills: [
+      "Mobile User Experience",
+      "Mobile Application Development",
+      "Usability Engineering",
+    ],
+  },
 };
 
 export const trackOf = (skill) =>
-  Object.keys(TRACKS).find((track) => TRACKS[track].includes(skill)) ?? "frontend";
+  Object.keys(TRACKS).find((track) => TRACKS[track].skills.includes(skill)) ?? "frontend";
