@@ -1,17 +1,20 @@
 <script setup>
-// Career timeline with one track per kind of work. Each role hangs from its own
-// months as a staff badge. Manual mode: drag the line or pick a badge. Play
-// mode: the line travels from the first role to today by itself.
+// Career timeline played on a mixing console, with one channel per kind of
+// work. Each role hangs from its own months as a staff badge. The motorised
+// faders show the share of the role's skills in each kind of work.
+// Manual mode: drag the line, pick a badge or push a fader. Play mode: the line
+// travels from the first role to today by itself.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 
 const props = defineProps({
   roles: { type: Array, required: true }, // newest first
-  tracks: { type: Array, required: true },
+  tracks: { type: Array, required: true }, // [{ id, color }]
   strings: { type: Object, required: true },
   builtAt: { type: Number, required: true }, // month count: year * 12 + month
 });
 const t = props.strings;
 const MONTHS_PER_SECOND = 14;
+const LEDS = 16;
 
 // --- dates ------------------------------------------------------------------
 const MONTHS = {
@@ -74,15 +77,13 @@ const yearMarks = computed(() => {
 const clips = (track) =>
   items.value.flatMap((item, i) => {
     const skills = item.skills.filter((s) => s.track === track);
-    if (!skills.length) return [];
-    return [{
-      i,
-      item,
-      names: skills.map((s) => s.name),
-      logos: logosOf(skills).slice(0, 5),
-    }];
+    return skills.length ? [{ i, item, skills, key: `${track}-${i}`, names: skills.map((s) => s.name) }] : [];
   });
-const board = computed(() => props.tracks.map((track) => ({ track, clips: clips(track) })));
+const board = computed(() => props.tracks.map(({ id, color }) => ({ track: id, color, clips: clips(id) })));
+// Share of each role's skills per channel: mix[role][channel], from 0 to 1.
+const mix = props.roles.map((role) =>
+  props.tracks.map(({ id }) => role.skills.filter((s) => s.track === id).length / role.skills.length),
+);
 const colors = (item) => ({ "--b": item.look.bg, "--f": item.look.fg });
 const span = (item) => ({
   left: `${percent(item.start)}%`,
@@ -100,12 +101,27 @@ const label = computed(() => {
   return `${t.months[month % 12]} ${Math.floor(month / 12)}`;
 });
 const current = computed(() => items.value[active.value]);
+const channels = computed(() =>
+  props.tracks.map(({ id, color }, i) => {
+    const skills = current.value.skills.filter((s) => s.track === id);
+    return {
+      id,
+      color,
+      skills,
+      share: Math.round(mix[active.value][i] * 100),
+      count: skills.length ? `${skills.length} ${t.of} ${plural(current.value.skills.length, t.skill)}` : t.noSkills,
+    };
+  }),
+);
 const faded = (names) => skill.value && !names.includes(skill.value);
 const toggleSkill = (name) => (skill.value = skill.value === name ? "" : name);
 
 const root = ref(null);
 const panel = ref(null);
 const badges = ref([]);
+const knobs = ref([]);
+const meters = ref([]);
+const shown = ref({}); // how many skill names fit in each timeline block
 let calm = false;
 let glide = null;
 let frame = 0;
@@ -113,6 +129,90 @@ let before = 0;
 let visible = false;
 const swing = props.roles.map(() => ({ angle: 0, speed: 0 }));
 const small = () => root.value.clientWidth < 780;
+
+// Each block on the timeline shows the skill names that fit and counts the rest.
+function fitNames() {
+  const GAP = 12;
+  const MORE = 24;
+  const fits = {};
+  for (const el of root.value.querySelectorAll(".fit")) {
+    const widths = [...el.querySelectorAll(".item")].map((item) => item.offsetWidth);
+    const room = el.clientWidth;
+    let count = 0;
+    let used = 0;
+    while (count < widths.length) {
+      const next = used + widths[count] + (count ? GAP : 0);
+      if (next + (count < widths.length - 1 ? GAP + MORE : 0) > room) break;
+      used = next;
+      count++;
+    }
+    fits[el.dataset.clip] = count || (room > 50 ? 1 : 0);
+  }
+  shown.value = fits;
+}
+
+// --- faders -----------------------------------------------------------------
+const fader = props.tracks.map((_, i) => ({ at: mix[0][i], speed: 0, level: mix[0][i], lit: -1 }));
+let held = null; // the fader in the visitor's hand
+
+function drawFaders(dt, time) {
+  fader.forEach((f, i) => {
+    const target = mix[active.value][i];
+    if (held?.i !== i) {
+      if (calm) f.at = target;
+      else {
+        f.speed += ((target - f.at) * 95 - f.speed * 15) * dt;
+        f.at = Math.max(0, Math.min(1, f.at + f.speed * dt));
+      }
+    }
+    const knob = knobs.value[i];
+    const travel = knob.parentNode.clientHeight - knob.offsetHeight;
+    knob.style.transform = `translateY(${(1 - f.at) * travel}px)`;
+    // The meter breathes a little under the fader, like a real one.
+    const loud = calm ? 0.95 : 0.88 + 0.12 * Math.sin(time * 7.3 + i * 2) * Math.sin(time * 3.1 + i);
+    const level = f.at < 0.02 ? 0 : f.at * loud;
+    f.level += (level - f.level) * (calm ? 1 : Math.min(1, dt * 14));
+    const lit = Math.round(f.level * LEDS);
+    if (lit === f.lit) return;
+    f.lit = lit;
+    [...meters.value[i].children].forEach((led, n) => led.classList.toggle("lit", n < lit));
+  });
+}
+function hold(event, i) {
+  event.currentTarget.setPointerCapture(event.pointerId);
+  held = { i, y: event.clientY, from: fader[i].at, travel: event.currentTarget.parentNode.clientHeight - event.currentTarget.offsetHeight };
+  wake();
+}
+function push(event, i) {
+  if (held?.i !== i) return;
+  fader[i].at = Math.max(0, Math.min(1, held.from - (event.clientY - held.y) / held.travel));
+}
+// Letting go takes the timeline to the role with the closest mix.
+function release(i) {
+  if (held?.i !== i) return;
+  const { from } = held;
+  const { at } = fader[i];
+  held = null;
+  fader[i].speed = 0;
+  if (Math.abs(at - from) <= 0.03) return;
+  const off = (role) => Math.abs(mix[role][i] - at);
+  let best = active.value;
+  mix.forEach((_, role) => {
+    if (off(role) < off(best) - 0.02) best = role;
+  });
+  if (best !== active.value) pick(best, false);
+}
+function step(event, i) {
+  const up = event.key === "ArrowUp" || event.key === "ArrowRight";
+  if (!up && event.key !== "ArrowDown" && event.key !== "ArrowLeft") return;
+  event.preventDefault();
+  const now = mix[active.value][i];
+  const next = mix
+    .map((channel, role) => ({ role, gap: up ? channel[i] - now : now - channel[i] }))
+    .filter(({ gap }) => gap > 0.01)
+    .sort((a, b) => a.gap - b.gap)[0];
+  if (next) pick(next.role, false);
+}
 
 function moveTo(month, follow = true) {
   const from = percent(at.value);
@@ -147,7 +247,7 @@ function drag(event) {
   manual();
   moveTo(Number(event.target.value));
 }
-async function pick(i) {
+async function pick(i, go = true) {
   manual();
   activate(i);
   const item = items.value[i];
@@ -155,13 +255,14 @@ async function pick(i) {
   if (calm) moveTo(to, false);
   else glide = { from: at.value, to, start: performance.now() };
   wake();
+  if (!go) return;
   await nextTick();
   panel.value.querySelector("h3").focus({ preventScroll: true });
   const fits = panel.value.offsetHeight < innerHeight - 120;
   panel.value.scrollIntoView({ block: fits ? "nearest" : "start", behavior: calm ? "auto" : "smooth" });
 }
 
-// --- motion: runs only while something moves and the section is on screen ----
+// --- motion: runs only while the section is on screen --------------------------
 function wake() {
   if (frame || !visible) return;
   before = performance.now();
@@ -181,7 +282,7 @@ function tick(now) {
     moveTo(from + (to - from) * (1 - (1 - k) ** 3), false);
     if (k === 1) glide = null;
   }
-  let moving = false;
+  drawFaders(dt, now / 1000);
   if (!calm) {
     swing.forEach((s, i) => {
       s.speed += (-22 * Math.sin(s.angle) - 1.5 * s.speed) * dt;
@@ -191,11 +292,10 @@ function tick(now) {
         s.speed = swing[i - 1].speed = (s.speed + swing[i - 1].speed) / 2;
       }
       if (Math.abs(s.angle) < 0.002 && Math.abs(s.speed) < 0.01) s.angle = s.speed = 0;
-      else moving = true;
       badges.value[i].style.transform = `rotate(${s.angle}rad)`;
     });
   }
-  if (visible && !frame && (moving || playing.value || glide)) frame = requestAnimationFrame(tick);
+  if (visible && !frame && (!calm || playing.value || held)) frame = requestAnimationFrame(tick);
 }
 
 let pointerX = null;
@@ -213,6 +313,7 @@ function brush(event) {
 }
 
 let observer;
+let resizer;
 onMounted(() => {
   calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const today = new Date();
@@ -228,9 +329,13 @@ onMounted(() => {
     wake();
   });
   observer.observe(root.value);
+  resizer = new ResizeObserver(fitNames);
+  resizer.observe(root.value);
+  document.fonts?.ready.then(() => root.value && fitNames());
 });
 onBeforeUnmount(() => {
   observer?.disconnect();
+  resizer?.disconnect();
   cancelAnimationFrame(frame);
 });
 </script>
@@ -238,15 +343,58 @@ onBeforeUnmount(() => {
 <template>
   <div ref="root" class="board">
     <div class="deck">
-      <div class="bar">
-        <div class="modes" role="group" :aria-label="t.modes">
-          <button type="button" :aria-pressed="!playing" @click="manual">{{ t.manual }}</button>
-          <button type="button" :aria-pressed="playing" @click="play">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z" /></svg>{{ t.play }}
-          </button>
+      <div class="console">
+        <div class="desk">
+          <div class="screen">
+            <div class="now">{{ label }}</div>
+            <p><b>{{ current.role }}</b>{{ current.dates }}<br />{{ current.duration }}</p>
+          </div>
+          <div class="modes" role="group" :aria-label="t.modes">
+            <button type="button" :aria-pressed="!playing" @click="manual">{{ t.manual }}</button>
+            <button type="button" :aria-pressed="playing" @click="play">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z" /></svg>{{ t.play }}
+            </button>
+          </div>
         </div>
-        <div class="now">{{ label }}</div>
-        <p>{{ current.role }}, {{ current.duration }}</p>
+        <div class="channels">
+          <div v-for="(channel, i) in channels" :key="channel.id" class="channel" :style="{ '--c': channel.color }">
+            <div class="slot">
+              <i class="scale" />
+              <i
+                :ref="(el) => (knobs[i] = el)"
+                class="knob"
+                role="slider"
+                tabindex="0"
+                aria-orientation="vertical"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                :aria-label="t.tracks[channel.id]"
+                :aria-valuenow="channel.share"
+                :aria-valuetext="channel.count"
+                @pointerdown.prevent="hold($event, i)"
+                @pointermove="push($event, i)"
+                @pointerup="release(i)"
+                @pointercancel="held = null"
+                @keydown="step($event, i)"
+              />
+              <span :ref="(el) => (meters[i] = el)" class="meter"><i v-for="n in LEDS" :key="n" /></span>
+            </div>
+            <div>{{ t.tracks[channel.id] }}<small>{{ channel.count }}</small></div>
+            <div :key="active" class="names">
+              <button
+                v-for="s in channel.skills"
+                :key="s.name"
+                type="button"
+                :title="s.name"
+                :aria-label="s.name"
+                :aria-pressed="skill === s.name"
+                @click="toggleSkill(s.name)"
+              >
+                <svg v-if="s.icon" viewBox="0 0 24 24" aria-hidden="true"><path :d="s.icon.path" /></svg>{{ s.short }}
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="tracks">
@@ -257,7 +405,7 @@ onBeforeUnmount(() => {
           </div>
         </div>
         <div v-for="row in board" :key="row.track" class="row">
-          <span class="name">{{ t.tracks[row.track] }}</span>
+          <span class="name" :style="{ '--c': row.color }">{{ t.tracks[row.track] }}</span>
           <div class="lane">
             <div
               v-for="clip in row.clips"
@@ -265,8 +413,12 @@ onBeforeUnmount(() => {
               :class="['clip', { on: clip.i === active, off: faded(clip.names) }]"
               :style="{ ...colors(clip.item), ...span(clip.item) }"
             >
-              <svg v-for="logo in clip.logos" :key="logo.path" viewBox="0 0 24 24" aria-hidden="true"><path :d="logo.path" /></svg>
-              <span v-if="clip.item.end - clip.item.start > (clip.logos.length ? 40 : 12)">{{ plural(clip.names.length, t.skill) }}</span>
+              <div class="fit" :data-clip="clip.key">
+                <span v-for="(s, n) in clip.skills" :key="s.name" :class="['item', { logo: s.icon, cut: n >= (shown[clip.key] ?? 99) }]">
+                  <svg v-if="s.icon" viewBox="0 0 24 24" aria-hidden="true"><path :d="s.icon.path" /></svg><b>{{ s.short }}</b>
+                </span>
+                <span v-if="shown[clip.key] && shown[clip.key] < clip.skills.length" class="more">+{{ clip.skills.length - shown[clip.key] }}</span>
+              </div>
             </div>
           </div>
         </div>
@@ -338,15 +490,20 @@ onBeforeUnmount(() => {
             <strong v-if="point.label">{{ point.label }}</strong>{{ point.text }}
           </li>
         </ul>
-        <ul class="skills">
-          <li v-for="s in current.skills" :key="s.name">
-            <button type="button" :aria-pressed="skill === s.name" @click="toggleSkill(s.name)">
-              <span v-if="s.icon" class="tile">
-                <svg :style="{ fill: s.icon.color, background: s.icon.back }" viewBox="0 0 24 24" aria-hidden="true"><path :d="s.icon.path" /></svg>
-              </span>{{ s.name }}
-            </button>
-          </li>
-        </ul>
+        <div class="groups">
+          <div v-for="channel in channels.filter((c) => c.skills.length)" :key="channel.id">
+            <h4>{{ t.tracks[channel.id] }}</h4>
+            <ul class="skills">
+              <li v-for="s in channel.skills" :key="s.name">
+                <button type="button" :aria-pressed="skill === s.name" @click="toggleSkill(s.name)">
+                  <span v-if="s.icon" class="tile">
+                    <svg :style="{ fill: s.icon.color, background: s.icon.back }" viewBox="0 0 24 24" aria-hidden="true"><path :d="s.icon.path" /></svg>
+                  </span>{{ s.name }}
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
       </div>
       <p class="vue">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 1.61h-9.94L12 5.16 9.94 1.61H0l12 20.78L24 1.61ZM12 14.08 5.16 2.27h4.43L12 6.41l2.41-4.14h4.43L12 14.08Z" /></svg>{{ t.builtWith }}
@@ -358,7 +515,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .board {
   --big: "Big Shoulders Display", Impact, sans-serif;
-  --labels: 84px;
+  --labels: 112px;
   container-type: inline-size;
   color: var(--text);
   font: 500 17px/1.45 Barlow, "Helvetica Neue", Arial, sans-serif;
@@ -367,25 +524,52 @@ onBeforeUnmount(() => {
 .board :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 .board h3:focus { outline: 0; }
 
-.deck { background: #17201a; color: #e9f2ea; }
-.bar { display: flex; align-items: center; gap: 10px 24px; padding: 16px 20px; }
-.modes { display: flex; border: 2px solid #fff; flex: none; }
-.modes button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; font-weight: 700; }
-.modes button:hover { text-decoration: underline; text-underline-offset: 4px; }
-.modes [aria-pressed="true"] { background: #fff; color: #111; }
+.deck { background: #17201a; color: #e9f2ea; border-radius: 10px 10px 0 0; overflow: hidden; }
+.console { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 26px; padding: 22px 26px 18px 24px; background: linear-gradient(#323934, #1f2521); box-shadow: inset 0 1px #ffffff2b, inset 0 -2px #0009; }
+.console :focus-visible { outline-color: #ffd23e; }
+.desk { display: flex; flex-direction: column; }
+.screen { flex: 1; padding: 16px 18px; background: #08170d; color: #a8f0b4; border-radius: 5px; box-shadow: inset 0 3px 12px #000, 0 1px #ffffff1f; font-size: 17px; font-weight: 600; line-height: 1.4; }
+.now { margin-bottom: 14px; font: 900 52px/0.95 var(--big); color: #d5ffd8; white-space: nowrap; }
+.screen b { display: block; margin-bottom: 10px; font-size: 21px; font-weight: 700; line-height: 1.2; color: #d5ffd8; }
+.modes { display: flex; gap: 10px; margin-top: 16px; }
+.modes button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; font-weight: 700; color: #fff; border-radius: 6px; background: linear-gradient(#4b534e, #363d39); box-shadow: 0 4px 0 #0c0f0d, inset 0 1px #ffffff33; }
+.modes button:hover { background: #59625c; }
+.modes button[aria-pressed="true"] { translate: 0 3px; background: #ffd23e; color: #1a1500; box-shadow: 0 1px 0 #0c0f0d, 0 0 22px #ffd23e44; }
 .modes svg { width: 14px; height: 14px; }
-.modes :focus-visible { outline-color: #ffd23e; }
-.now { font: 900 44px/1 var(--big); min-width: 178px; }
-.bar p { font-weight: 600; }
+
+.channels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.channel { text-align: center; font-size: 15.5px; font-weight: 700; line-height: 1.2; }
+.channel small { display: block; font-size: 14px; font-weight: 500; color: #b9c4bc; }
+.slot { position: relative; height: 150px; margin-bottom: 9px; }
+.slot::before { content: ""; position: absolute; left: calc(50% - 13px); top: 4px; bottom: 4px; width: 8px; border-radius: 4px; background: #060807; box-shadow: 0 1px #ffffff26; }
+.scale { position: absolute; left: calc(50% - 50px); top: 24px; bottom: 24px; width: 28px; background: repeating-linear-gradient(#7b857e 0 1px, transparent 1px 10.1px); }
+.knob { position: absolute; left: calc(50% - 38px); top: 0; width: 58px; height: 48px; border-radius: 5px; background: linear-gradient(#565e59, #3b423e 18%, #2b312d 46%, #f4f7f4 47% 53%, #2b312d 54%, #414844 82%, #20251f); box-shadow: 0 9px 12px #000a, inset 0 1px #ffffff40; cursor: grab; touch-action: none; will-change: transform; }
+.knob:active { cursor: grabbing; }
+.meter { position: absolute; right: calc(50% - 54px); top: 5px; bottom: 5px; width: 13px; display: flex; flex-direction: column-reverse; gap: 3px; }
+.meter i { flex: 1; border-radius: 1px; background: #101511; transition: none; }
+.meter .lit { background: var(--c); }
+.names { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 4px; height: 136px; margin-top: 10px; animation: names 0.3s; }
+.names button { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 6px; font-size: 13.5px; font-weight: 600; white-space: nowrap; border-radius: 4px; background: #0d130f; color: #eef5ef; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 55%, transparent); }
+.names button:hover { box-shadow: inset 0 0 0 2px var(--c); }
+.names button[aria-pressed="true"] { background: var(--c); color: #111; }
+.names svg { width: 14px; height: 14px; }
+@keyframes names { from { transform: translateY(-6px); opacity: 0; } }
 
 .tracks { position: relative; }
 .row { display: grid; grid-template-columns: var(--labels) minmax(0, 1fr); }
 .row > .name { display: flex; align-items: center; padding: 0 6px 0 12px; font-weight: 700; font-size: 14.5px; line-height: 1.12; border-top: 1px solid #34423a; }
+.row > .name::before { content: ""; flex: none; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--c); }
 .years { height: 28px; font-size: 14px; font-weight: 600; }
 .years > div { position: relative; }
 .years div span { position: absolute; top: 3px; padding-left: 5px; border-left: 1px solid #7b8d80; line-height: 1.3; }
-.lane { position: relative; height: 58px; border-top: 1px solid #34423a; }
-.clip { position: absolute; top: 5px; bottom: 5px; display: flex; gap: 8px; align-items: center; padding-left: 8px; overflow: hidden; white-space: nowrap; border-right: 2px solid #17201a; background: var(--b); color: var(--f); font-weight: 700; font-size: 15px; filter: saturate(0.5) brightness(0.66); transition: filter 0.35s, opacity 0.3s; }
+.lane { position: relative; height: 36px; border-top: 1px solid #34423a; }
+.clip { position: absolute; top: 3px; bottom: 3px; overflow: hidden; border-right: 2px solid #17201a; background: var(--b); color: var(--f); font-weight: 700; font-size: 13.5px; filter: saturate(0.5) brightness(0.66); transition: filter 0.35s, opacity 0.3s; }
+.fit { display: flex; align-items: center; gap: 12px; height: 100%; margin: 0 4px 0 8px; overflow: hidden; white-space: nowrap; }
+.item { display: flex; align-items: center; gap: 5px; flex: none; }
+.item b { font-weight: inherit; }
+.item svg { width: 15px; height: 15px; }
+.cut { order: 2; visibility: hidden; }
+.more { order: 1; }
 .clip.on { filter: none; }
 .off { opacity: 0.38; }
 
@@ -428,7 +612,9 @@ h3 + .where { margin-top: 10px; }
 .about { margin-top: 14px; font-size: 18px; max-width: 60ch; }
 .points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 28px; margin-top: 20px; font-size: 16px; line-height: 1.4; }
 .points strong { display: block; font-size: 17px; font-weight: 800; }
-.skills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 22px; }
+.groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; margin-top: 24px; }
+.groups h4 { font-size: 17px; font-weight: 800; }
+.skills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
 .skills button { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 3px 10px; text-align: left; font-weight: 700; font-size: 15px; line-height: 1.2; background: color-mix(in srgb, currentColor 13%, transparent); }
 .tile { display: grid; place-items: center; flex: none; width: 24px; height: 24px; margin-left: -6px; background: #fff; }
 .skills button:hover { background: color-mix(in srgb, currentColor 26%, transparent); }
@@ -437,19 +623,32 @@ h3 + .where { margin-top: 10px; }
 
 @container (max-width: 960px) {
   .badge strong { font-size: 20px; }
+  /* No room for the names under the faders: the role text lists them all. */
+  .names { display: none; }
+  .screen { min-height: 230px; }
 }
 @container (max-width: 779px) {
-  .bar { flex-wrap: wrap; padding: 14px; }
-  .now { min-width: 0; }
-  .bar p { width: 100%; min-height: 2.9em; }
-  .row { grid-template-columns: 70px minmax(0, 1fr); }
-  .row > .name { padding: 0 4px 0 6px; font-size: 13px; }
-  .lane { height: 48px; }
-  .clip { gap: 5px; padding-left: 5px; }
-  .clip span, .clip svg:nth-child(n + 3) { display: none; }
-  .rail { margin-left: 70px; }
-  .rail::before { left: -70px; }
-  .scrub { left: 70px; }
+  .console { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 16px 12px; }
+  .screen { min-height: 190px; }
+  .now { margin-bottom: 8px; font-size: 50px; }
+  .screen b { margin-bottom: 3px; font-size: 18px; }
+  .channels { gap: 4px; }
+  .channel { font-size: 14px; }
+  .channel small { font-size: 13px; }
+  .slot { height: 170px; }
+  .scale { display: none; }
+  .knob { left: calc(50% - 34px); width: 50px; }
+  .meter { right: calc(50% - 40px); width: 11px; }
+  .row { grid-template-columns: 92px minmax(0, 1fr); }
+  .row > .name { padding: 0 4px 0 8px; font-size: 13px; }
+  .row > .name::before { margin-right: 6px; }
+  .lane { height: 38px; }
+  .fit { gap: 5px; margin: 0 0 0 5px; }
+  .item b, .item:not(.logo), .more { display: none; }
+  .cut { order: 0; visibility: visible; }
+  .rail { margin-left: 92px; }
+  .rail::before { left: -92px; }
+  .scrub { left: 92px; }
   /* All five badges stay in view; the panel below carries the full title. */
   .badges { --w: 18.4cqi; height: 216px; }
   .badge { left: calc(var(--xs) - var(--w) / 2); }
@@ -464,9 +663,9 @@ h3 + .where { margin-top: 10px; }
   .when { margin-top: 0; }
   .panel { min-height: 0; padding: 26px 20px; }
   h3 { font-size: 38px; }
-  .points { grid-template-columns: minmax(0, 1fr); }
+  .points, .groups { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .enter { animation: none; }
+  .enter, .names { animation: none; }
 }
 </style>
