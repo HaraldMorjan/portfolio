@@ -25,7 +25,6 @@ export function getPortfolio(lang = DEFAULT_LANG) {
   };
 }
 
-export const PORTFOLIO_GITHUB_REPO = "HaraldMorjan/portfolio";
 export const DEFAULT_DEPLOY_BRANCH = "master";
 
 export function githubRepoFromUrl(repoUrl) {
@@ -47,14 +46,6 @@ export function projectWorkflowBadgeUrl(project) {
   const workflow = project.workflowFile ?? "deploy.yml";
   const branch = project.deployBranch ?? DEFAULT_DEPLOY_BRANCH;
   return `https://github.com/${repo}/actions/workflows/${workflow}/badge.svg?branch=${branch}`;
-}
-
-export function portfolioWorkflowUrl() {
-  return `https://github.com/${PORTFOLIO_GITHUB_REPO}/actions/workflows/deploy.yml`;
-}
-
-export function portfolioWorkflowBadgeUrl() {
-  return `https://github.com/${PORTFOLIO_GITHUB_REPO}/actions/workflows/deploy.yml/badge.svg?branch=${DEFAULT_DEPLOY_BRANCH}`;
 }
 
 /** Live demos on hmorjan.dev use the shared Cloudflare edge setup. */
