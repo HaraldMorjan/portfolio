@@ -1,8 +1,10 @@
 // Sends a contact message. Shared by the business card and the email form.
 //
-// With PUBLIC_WEB3FORMS_KEY set, Web3Forms (https://web3forms.com) delivers it.
-// Without the key, the visitor's own mail app opens with the message ready.
-const accessKey = import.meta.env.PUBLIC_WEB3FORMS_KEY || "";
+// Web3Forms (https://web3forms.com) delivers it to the inbox the key belongs to.
+// The key is public by design: it ships in the page and can only send to that inbox.
+// PUBLIC_WEB3FORMS_KEY overrides it. Without any key, the visitor's own mail app
+// opens with the message ready.
+const accessKey = import.meta.env.PUBLIC_WEB3FORMS_KEY || "d950fb5b-e54b-41cd-a4ce-b399fe9e66df";
 
 // The name of the first field that needs attention, or "" when all are fine.
 export function missingField(form, order) {
