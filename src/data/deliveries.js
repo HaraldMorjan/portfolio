@@ -11,7 +11,7 @@
 export const DELIVERIES = {
   sudoku: {
     art: "sudoku",
-    colors: { bg: "#e5322d", fg: "#ffffff", line: "#e5322d" },
+    colors: { bg: "#dc2c27", fg: "#ffffff", line: "#dc2c27" },
     stack: ["React 19", "Astro 7", "JavaScript"],
     commit: "a5ca7ea",
     seconds: 21,
