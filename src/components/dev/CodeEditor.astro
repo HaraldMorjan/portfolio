@@ -1180,8 +1180,12 @@ const terminalData = {
       // event. When a message is sent, echo a confirmation into the terminal.
       window.addEventListener("contact:sent", (e) => {
         const mail = (e.detail && e.detail.email) || CONTACT_EMAIL;
+        const delivered = Boolean(e.detail && e.detail.delivered);
+        const text = delivered
+          ? T.contactDelivered || "Message sent to "
+          : T.contactSuccess || "Opening your email client to send the message to ";
         printHtml(
-          `<span class="text-emerald-400">✓</span> <span class="text-slate-400">${hh(T.contactSuccess || "Opening your email client to send the message to ")}</span><span class="text-sky-400">${hh(mail)}</span><span class="text-slate-400">…</span>`,
+          `<span class="text-emerald-400">✓</span> <span class="text-slate-400">${hh(text)}</span><span class="text-sky-400">${hh(mail)}</span><span class="text-slate-400">${delivered ? "" : "…"}</span>`,
         );
         scrollDown();
       });
