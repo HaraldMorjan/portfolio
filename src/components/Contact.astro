@@ -1,216 +1,435 @@
 ---
 import { getPortfolio } from "../data/portfolio";
 import { getUi, DEFAULT_LANG } from "../data/i18n.js";
-import SocialLinks from "./SocialLinks.astro";
+import { contactQr, email, github, linkedin, SITE } from "../data/contactDetails.js";
 
 const { lang = DEFAULT_LANG } = Astro.props;
-const { socials, profile } = getPortfolio(lang);
+const { profile } = getPortfolio(lang);
 const ui = getUi(lang);
 const t = ui.contact;
-const available = ui.hero.available;
-
-const emailHref =
-  socials.find((s) => s.label === "Email")?.href ?? "mailto:you@example.com";
-const emailAddr = emailHref.replace(/^mailto:/, "");
-
-const resumeUrl = profile.resumeUrl || "";
-const calendarUrl = profile.calendarUrl || "";
+const initials = profile.name.split(" ").map((word) => word[0]).join("").slice(0, 2);
+const qr = contactQr();
+const texts = JSON.stringify({ sayHello: t.sayHello, sendIt: t.sendIt, form: t.form });
 ---
 
-<section id="contact" class="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-24">
-  <div
-    class="relative overflow-hidden rounded-3xl border border-border px-6 py-14 text-center shadow-lg sm:px-12"
-    style="background-image: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 65%, #000));"
-  >
-    <!-- Decorative dotted glow -->
-    <div
-      class="pointer-events-none absolute inset-0 opacity-[0.18] [background-image:radial-gradient(circle_at_1px_1px,var(--accent-contrast)_1px,transparent_0)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]"
-      aria-hidden="true"
-    >
-    </div>
-
-    <div class="relative">
-      <h2 class="text-3xl font-bold text-accent-contrast sm:text-4xl">{t.title}</h2>
-      <p class="mx-auto mt-3 max-w-xl text-lg text-accent-contrast/90">
-        {t.intro}
-      </p>
-
-      <!-- Trust chips -->
-      <ul class="mx-auto mt-7 flex max-w-2xl flex-wrap items-center justify-center gap-2.5">
-        <li class="inline-flex items-center gap-2 rounded-full border border-accent-contrast/25 bg-accent-contrast/10 px-3 py-1 text-xs font-medium text-accent-contrast backdrop-blur-sm">
-          <span class="relative flex h-2 w-2">
-            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-contrast opacity-60"></span>
-            <span class="relative inline-flex h-2 w-2 rounded-full bg-accent-contrast"></span>
-          </span>
-          {available}
-        </li>
-        <li class="inline-flex items-center gap-1.5 rounded-full border border-accent-contrast/25 bg-accent-contrast/10 px-3 py-1 text-xs font-medium text-accent-contrast backdrop-blur-sm">
-          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-            <circle cx="12" cy="10" r="3" />
-          </svg>
-          {profile.location}
-        </li>
-        <li class="inline-flex items-center gap-1.5 rounded-full border border-accent-contrast/25 bg-accent-contrast/10 px-3 py-1 text-xs font-medium text-accent-contrast backdrop-blur-sm">
-          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-            <path d="M3 3v5h5" />
-          </svg>
-          {t.replyTime}
-        </li>
-        <li class="inline-flex items-center gap-1.5 rounded-full border border-accent-contrast/25 bg-accent-contrast/10 px-3 py-1 text-xs font-medium text-accent-contrast backdrop-blur-sm">
-          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10" />
-            <path d="M2 12h20" />
-            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-          </svg>
-          {t.remoteFriendly}
-        </li>
-        <li
-          class="inline-flex items-center gap-1.5 rounded-full border border-accent-contrast/25 bg-accent-contrast/10 px-3 py-1 text-xs font-medium text-accent-contrast backdrop-blur-sm"
-          title={t.localTime}
-        >
-          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10" />
-            <path d="M12 6v6l4 2" />
-          </svg>
-          <span class="sr-only">{t.localTime}:</span>
-          <span id="local-time" data-tz="America/Guatemala" data-locale={lang}>--:--</span>
-        </li>
-      </ul>
-
-      <div class="mt-9 flex flex-col items-center justify-center gap-5">
-        <button
-          type="button"
-          data-contact-open
-          class="inline-flex items-center gap-2 rounded-lg bg-bg px-6 py-3 text-sm font-semibold text-accent shadow-sm transition hover:-translate-y-0.5 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-contrast"
-        >
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="2" y="4" width="20" height="16" rx="2" />
-            <path d="m22 7-10 6L2 7" />
-          </svg>
-          {t.sayHello}
-        </button>
-
-        <!-- Secondary actions: résumé + booking -->
-        <div class="flex flex-wrap items-center justify-center gap-3">
-          <a
-            href={resumeUrl || undefined}
-            download={resumeUrl ? true : undefined}
-            aria-disabled={resumeUrl ? undefined : "true"}
-            title={resumeUrl ? undefined : t.soon}
-            class:list={[
-              "inline-flex items-center gap-2 rounded-lg border border-accent-contrast/40 px-5 py-2.5 text-sm font-semibold text-accent-contrast transition",
-              resumeUrl
-                ? "hover:-translate-y-0.5 hover:bg-accent-contrast/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-contrast"
-                : "cursor-not-allowed opacity-60",
-            ]}
-          >
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <path d="M7 10l5 5 5-5" />
-              <path d="M12 15V3" />
-            </svg>
-            {t.resume}
-          </a>
-          <a
-            href={calendarUrl || undefined}
-            target={calendarUrl ? "_blank" : undefined}
-            rel={calendarUrl ? "noopener noreferrer" : undefined}
-            aria-disabled={calendarUrl ? undefined : "true"}
-            title={calendarUrl ? undefined : t.soon}
-            class:list={[
-              "inline-flex items-center gap-2 rounded-lg border border-accent-contrast/40 px-5 py-2.5 text-sm font-semibold text-accent-contrast transition",
-              calendarUrl
-                ? "hover:-translate-y-0.5 hover:bg-accent-contrast/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-contrast"
-                : "cursor-not-allowed opacity-60",
-            ]}
-          >
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="18" rx="2" />
-              <path d="M16 2v4M8 2v4M3 10h18" />
-            </svg>
-            {t.book}
-          </a>
-        </div>
-
-        <!-- Direct email with copy-to-clipboard -->
-        <div class="flex flex-wrap items-center justify-center gap-2 text-sm text-accent-contrast/85">
-          <span>{t.emailDirect}</span>
-          <button
-            id="copy-email"
-            type="button"
-            data-email={emailAddr}
-            data-copied={t.copied}
-            class="group inline-flex items-center gap-1.5 rounded-lg border border-accent-contrast/30 bg-accent-contrast/10 px-2.5 py-1 font-mono text-accent-contrast transition hover:bg-accent-contrast/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-contrast"
-          >
-            <span class="copy-email-text">{emailAddr}</span>
-            <svg class="copy-icon h-3.5 w-3.5 opacity-70 transition group-hover:opacity-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-            </svg>
-            <svg class="copy-check hidden h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M20 6 9 17l-5-5" />
-            </svg>
-          </button>
-        </div>
-
-        <SocialLinks
-          emailAsForm
-          class="justify-center [&_a]:border-accent-contrast/30 [&_a]:text-accent-contrast hover:[&_a]:bg-accent-contrast/10 [&_button]:border-accent-contrast/30 [&_button]:text-accent-contrast hover:[&_button]:bg-accent-contrast/10"
-        />
+<div class="ground">
+<section id="contact" class="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20" data-email={email} data-texts={texts}>
+  <div class="table">
+    <i class="shadow" aria-hidden="true"></i>
+    <div class="card">
+      <div class="side front">
+        <div class="initials" aria-hidden="true">{initials}</div>
+        <p class="who"><b>{profile.name}</b><span>{profile.role}</span></p>
+        <p class="details">
+          <a href={`mailto:${email}`} data-contact-open>{email}</a>
+          <span>{SITE.replace("https://", "")}</span>
+          <span>{profile.location}</span>
+        </p>
+        <svg class="qr" viewBox={`-3 -3 ${qr.size + 6} ${qr.size + 6}`} role="img" aria-label={t.qr}>
+          <rect x="-3" y="-3" width={qr.size + 6} height={qr.size + 6} rx="3"></rect>
+          <path d={qr.path} shape-rendering="crispEdges"></path>
+        </svg>
+        <i class="light" aria-hidden="true"></i>
+      </div>
+      <div class="side back" inert>
+        <form novalidate>
+          <textarea name="message" rows="4" maxlength="1000" aria-label={t.form.message} placeholder={t.form.messagePh}></textarea>
+          <label>{t.form.nameShort}<input name="name" autocomplete="name" /></label>
+          <label>{t.form.emailShort}<input name="email" type="email" autocomplete="email" /></label>
+        </form>
+        <i class="light" aria-hidden="true"></i>
       </div>
     </div>
   </div>
+
+  <div class="words">
+    <h2>{t.title}</h2>
+    <p class="intro">{t.intro}</p>
+    <div class="actions">
+      <button type="button" class="main">{t.sayHello}</button>
+      <button type="button" class="turn-back link" hidden>{t.turnBack}</button>
+      <a class="save link" href="/harald-morjan.vcf" download>{t.saveContact}</a>
+    </div>
+    <p class="note" role="status"></p>
+    <ul class="links">
+      {profile.calendarUrl && <li><a class="link" href={profile.calendarUrl} target="_blank" rel="noopener noreferrer">{t.book}</a></li>}
+      <li>
+        {
+          profile.resumeUrl ? (
+            <a class="link" href={profile.resumeUrl} download>{t.resume}</a>
+          ) : (
+            <span class="soon">{t.resume} <small>({t.soon})</small></span>
+          )
+        }
+      </li>
+      <li><a class="link" href={`mailto:${email}`} data-contact-open>{email}</a></li>
+      <li><a class="link" href={github} target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      <li><a class="link" href={linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+    </ul>
+    <ul class="facts">
+      <li class="available">{ui.hero.available}</li>
+      <li>{profile.location}</li>
+      <li>{t.replyTime}</li>
+      <li>{t.remoteFriendly}</li>
+      <li>{t.localTime}: <time>--:--</time></li>
+    </ul>
+  </div>
 </section>
+</div>
 
 <script>
-  // @ts-nocheck
-  // Live local time for the portfolio owner (so visitors know if I'm around).
-  const timeEl = document.getElementById("local-time");
-  if (timeEl) {
-    const tz = timeEl.dataset.tz || "America/Guatemala";
-    const locale = timeEl.dataset.locale || "en";
-    const tick = () => {
-      try {
-        const parts = new Intl.DateTimeFormat(locale, {
-          hour: "2-digit",
-          minute: "2-digit",
-          timeZone: tz,
-          timeZoneName: "short",
-        }).formatToParts(new Date());
-        const get = (type) => parts.find((p) => p.type === type)?.value || "";
-        const time = `${get("hour")}:${get("minute")}${get("dayPeriod") ? " " + get("dayPeriod") : ""}`;
-        const zone = get("timeZoneName");
-        timeEl.textContent = zone ? `${time} (${zone})` : time;
-      } catch (e) {
-        /* Intl/timezone unsupported — leave placeholder */
-      }
-    };
-    tick();
-    setInterval(tick, 30000);
+  import { startContactCard } from "../scripts/contactCard.js";
+
+  const section = document.querySelector("#contact");
+  if (section) startContactCard(section);
+</script>
+
+<style>
+  .ground {
+    background: radial-gradient(circle at 1px 1px, var(--border) 1.2px, transparent 0) 50% 0 / 24px 24px;
+  }
+  section {
+    --strong: color-mix(in srgb, var(--accent-strong) 88%, #000);
+    /* Greens of the card. They follow the accent color of the site. */
+    --shine: #b6f5a9;
+    --mid: #1f6b27;
+    --deep: #082c0f;
+    --foil: #2f8f39, #4db552 20%, #c9f7c4 32%, #3a9d42 44%, #2f8f39 58%, #86e286 72%, #e2fddc 80%, #3a9d42;
+    display: grid;
+    grid-template-columns: 560px minmax(0, 1fr);
+    gap: 52px;
+    align-items: center;
+    color: var(--text);
+    font: 500 18px/1.45 Barlow, "Helvetica Neue", Arial, sans-serif;
+  }
+  @supports (color: oklch(from red l c h)) {
+    section {
+      --shine: oklch(from var(--accent) 0.9 calc(c * 0.72) h);
+      --mid: oklch(from var(--accent) calc(l * 0.74) calc(c * 0.82) h);
+      --deep: oklch(from var(--accent) calc(l * 0.41) calc(c * 0.42) h);
+      --foil: oklch(from var(--accent) calc(l * 0.91) calc(c * 0.96) h),
+        oklch(from var(--accent) calc(l * 1.09) calc(c * 1.06) h) 20%, oklch(from var(--accent) 0.93 calc(c * 0.52) h) 32%,
+        oklch(from var(--accent) calc(l * 0.98) c h) 44%, oklch(from var(--accent) calc(l * 0.91) calc(c * 0.96) h) 58%,
+        oklch(from var(--accent) 0.83 calc(c * 0.94) h) 72%, oklch(from var(--accent) 0.97 calc(c * 0.3) h) 80%,
+        oklch(from var(--accent) calc(l * 0.98) c h);
+    }
+  }
+  :global(.dark) section {
+    --strong: color-mix(in srgb, var(--accent) 72%, #fff);
   }
 
-  const btn = document.getElementById("copy-email");
-  if (btn && navigator.clipboard) {
-    const textEl = btn.querySelector(".copy-email-text");
-    const copyIcon = btn.querySelector(".copy-icon");
-    const checkIcon = btn.querySelector(".copy-check");
-    btn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(btn.dataset.email);
-      } catch (e) {
-        return;
-      }
-      const original = textEl.textContent;
-      textEl.textContent = btn.dataset.copied || "Copied!";
-      copyIcon?.classList.add("hidden");
-      checkIcon?.classList.remove("hidden");
-      setTimeout(() => {
-        textEl.textContent = original;
-        checkIcon?.classList.add("hidden");
-        copyIcon?.classList.remove("hidden");
-      }, 1500);
-    });
+  /* --- the card ----------------------------------------------------------- */
+  .table {
+    display: grid;
+    place-items: center;
+    height: 450px;
+    perspective: 1500px;
   }
-</script>
+  .shadow {
+    grid-area: 1 / 1;
+    width: 520px;
+    height: 296px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--deep) 70%, transparent);
+    box-shadow: none;
+    filter: blur(20px);
+    translate: var(--shadow-x, 14px) var(--shadow-y, 28px);
+  }
+  :global(.dark) .shadow {
+    background: color-mix(in srgb, var(--accent) 40%, transparent);
+    filter: blur(38px);
+  }
+  .card {
+    position: relative;
+    grid-area: 1 / 1;
+    width: 540px;
+    height: 318px;
+    transform: rotateX(6deg) rotateY(-13deg);
+    transform-style: preserve-3d;
+  }
+  .side {
+    --dots: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.2) 1.1px, transparent 0) 11px 11px / 18px 18px;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 7px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    color: #fff;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.18),
+      inset 0 1px 0 rgb(255 255 255 / 0.44),
+      0 2px 0 var(--deep),
+      0 3px 0 color-mix(in srgb, var(--deep) 75%, #000);
+  }
+  .front {
+    cursor: pointer;
+    background:
+      var(--dots),
+      radial-gradient(74% 105% at 92% -14%, var(--shine) 0, color-mix(in srgb, var(--accent) 80%, transparent) 36%, transparent 72%),
+      radial-gradient(60% 80% at 62% 118%, color-mix(in srgb, var(--accent) 66%, transparent), transparent 70%),
+      radial-gradient(70% 90% at -8% 22%, var(--deep), transparent 75%),
+      linear-gradient(118deg, var(--deep) 8%, var(--mid) 48%, var(--accent) 100%);
+  }
+  .back {
+    transform: rotateY(180deg);
+    background:
+      var(--dots),
+      radial-gradient(70% 100% at 0 -16%, color-mix(in srgb, var(--accent) 75%, transparent), transparent 70%),
+      radial-gradient(60% 80% at 100% 118%, color-mix(in srgb, var(--accent) 55%, transparent), transparent 70%),
+      linear-gradient(240deg, var(--deep) 8%, var(--mid) 62%, color-mix(in srgb, var(--accent) 60%, var(--mid)));
+  }
+  .light {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mix-blend-mode: soft-light;
+    background:
+      radial-gradient(circle at var(--light-x, 20%) var(--light-y, 30%), rgb(255 255 255 / 0.3), transparent 46%),
+      linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.17) 47%, rgb(255 255 255 / 0.04) 53%, transparent 60%)
+        var(--light-x, 20%) 0 / 260% 100%;
+  }
+  .initials {
+    position: absolute;
+    z-index: 1;
+    left: 34px;
+    top: 26px;
+    font: 900 112px/0.9 "Big Shoulders Display", Impact, sans-serif;
+    letter-spacing: -0.02em;
+    text-shadow: none;
+    color: transparent;
+    background: linear-gradient(115deg, var(--foil)) var(--light-x, 20%) 50% / 320% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    filter: drop-shadow(0 0 0.6px #e6ffe0) drop-shadow(0 1px 0 rgb(230 255 224 / 0.44)) drop-shadow(0 7px 12px rgb(0 0 0 / 0.6));
+  }
+  .who {
+    position: absolute;
+    left: 36px;
+    top: 150px;
+    width: 250px;
+  }
+  .who b {
+    display: block;
+    font: 900 34px/1 "Big Shoulders Display", Impact, sans-serif;
+  }
+  .who span {
+    display: block;
+    margin-top: 6px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  .details {
+    position: absolute;
+    left: 36px;
+    bottom: 24px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .details a {
+    display: table;
+    padding: 4px 0;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: rgb(255 255 255 / 0.5);
+    text-underline-offset: 4px;
+  }
+  .details a:hover {
+    text-decoration-color: #fff;
+  }
+  .details span + span {
+    margin-left: 14px;
+  }
+  .qr {
+    position: absolute;
+    right: 32px;
+    top: 32px;
+    width: 148px;
+    fill: #0d3a15;
+    filter: drop-shadow(0 6px 12px rgb(0 0 0 / 0.3));
+  }
+  .qr rect {
+    fill: #eefbea;
+  }
+
+  .back form {
+    position: absolute;
+    inset: 26px 34px;
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    align-content: start;
+    gap: 10px 24px;
+    font: 400 27px/38px "Nanum Pen Script", cursive;
+  }
+  .back textarea,
+  .back input {
+    display: block;
+    width: 100%;
+    color: #fff;
+    outline: 0;
+    resize: none;
+  }
+  .back textarea {
+    grid-column: 1 / -1;
+    height: 152px;
+    scrollbar-width: none;
+    background: repeating-linear-gradient(transparent 0 35px, rgb(255 255 255 / 0.4) 35px 36.5px, transparent 36.5px 38px) local;
+  }
+  .back label {
+    font-size: 22px;
+    line-height: 26px;
+    color: #e0f5de;
+  }
+  .back input {
+    height: 36px;
+    font-size: 27px;
+    border-bottom: 1.5px solid rgb(255 255 255 / 0.5);
+  }
+  .back :focus {
+    background-color: rgb(255 255 255 / 0.09);
+  }
+  .back ::placeholder {
+    color: #d3eed1;
+    opacity: 1;
+  }
+
+  /* --- the text beside it -------------------------------------------------- */
+  h2 {
+    font: 900 clamp(46px, 6.4vw, 62px) / 0.88 "Big Shoulders Display", Impact, sans-serif;
+    text-wrap: balance;
+  }
+  .intro {
+    margin-top: 12px;
+  }
+  .actions,
+  .links,
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .actions {
+    gap: 14px 28px;
+    margin-top: 20px;
+  }
+  .main {
+    min-height: 48px;
+    padding: 0 26px;
+    border-radius: 12px;
+    background: var(--accent-strong);
+    color: var(--accent-contrast);
+    font-weight: 700;
+  }
+  .main:hover {
+    background: color-mix(in srgb, var(--accent-strong) 85%, #000);
+  }
+  .main:disabled {
+    opacity: 0.7;
+    cursor: wait;
+  }
+  .link {
+    font-weight: 700;
+    line-height: 32px;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
+  }
+  .link:hover {
+    color: var(--strong);
+  }
+  .link[hidden] {
+    display: none;
+  }
+  .note {
+    min-height: 24px;
+    margin: 4px 0 6px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #b3261e;
+  }
+  :global(.dark) .note {
+    color: #ff9d92;
+  }
+  .note.good,
+  :global(.dark) .note.good {
+    color: var(--strong);
+  }
+  .links {
+    gap: 6px 26px;
+  }
+  .soon {
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .soon small {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .facts {
+    gap: 4px 24px;
+    margin-top: 18px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .available,
+  time {
+    font-weight: 700;
+  }
+  .available::before {
+    content: "";
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    margin-right: 9px;
+    border-radius: 50%;
+    background: #39c040;
+    box-shadow: 0 0 0 4px rgb(57 192 64 / 0.2);
+  }
+  :is(a, button):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .details a:focus-visible {
+    outline-color: #fff;
+  }
+
+  @media (max-width: 1010px) {
+    section {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+    .table {
+      height: 390px;
+      margin-top: -20px;
+    }
+  }
+  @media (max-width: 639px) {
+    section {
+      font-size: 17px;
+    }
+    .table {
+      height: 250px;
+      overflow: visible;
+    }
+    /* Scaled, not zoomed: browsers draw the tilted text sharper this way. */
+    .card {
+      scale: 0.64;
+      margin: -57px -98px;
+    }
+    .shadow {
+      zoom: 0.64;
+    }
+    .who {
+      top: 138px;
+      width: 290px;
+    }
+    .who span,
+    .details {
+      font-size: 18px;
+    }
+  }
+</style>
