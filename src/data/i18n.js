@@ -42,9 +42,16 @@ export const ui = {
       tryDevMode: "try dev mode",
     },
     about: {
-      eyebrow: "About",
       title: "A bit about me",
       topSkills: "Top skills",
+      // [n|words] links the words to a top skill by its position in portfolio.json.
+      paragraphs: [
+        "I'm a Senior Full-Stack Developer and Engineering Team Lead with {years} years of experience building, scaling, and maintaining high-performance enterprise applications.",
+        "I've evolved from a [1|dedicated frontend specialist] into a full-stack [2|technical leader]. I don't just write clean, scalable code. I build and mentor the teams that do. My technical expertise spans [3 4|modern JavaScript] architectures, [5|robust .NET backends], and complex SQL Server database integrations.",
+        "I am passionate about [0|clean architecture] and solving complex enterprise challenges.",
+        "I hold an MBA with a focus on Project Management. Code is just a tool; the ultimate goal is to solve business problems, generate revenue, and deliver seamless user experiences.",
+        "I'm based in Guatemala with dual citizenship, including a German passport, so I can work anywhere in the EU and visit the US for business.",
+      ],
     },
     stack: {
       title: "What I build with",
@@ -309,9 +316,16 @@ export const ui = {
       tryDevMode: "prueba el modo dev",
     },
     about: {
-      eyebrow: "Sobre mí",
       title: "Un poco sobre mí",
       topSkills: "Principales habilidades",
+      // [n|palabras] une las palabras con una habilidad por su posición en portfolio.json.
+      paragraphs: [
+        "Soy Desarrollador Full-Stack Senior y Líder Técnico de Equipo con {years} años de experiencia construyendo, escalando y manteniendo aplicaciones empresariales de alto rendimiento.",
+        "Pasé de [1|especialista frontend dedicado] a [2|líder técnico] full-stack. No solo escribo código limpio y escalable. Construyo y formo a los equipos que lo hacen. Mi experiencia técnica abarca arquitecturas de [3 4|JavaScript moderno], [5|backends robustos en .NET] e integraciones complejas con bases de datos SQL Server.",
+        "Me apasionan la [0|arquitectura limpia] y resolver retos empresariales complejos.",
+        "Tengo un MBA con enfoque en Gestión de Proyectos. El código es solo una herramienta; el objetivo final es resolver problemas de negocio, generar ingresos y entregar experiencias de usuario impecables.",
+        "Vivo en Guatemala y tengo doble nacionalidad, con pasaporte alemán, así que puedo trabajar en cualquier país de la UE y viajar a EE. UU. por negocios.",
+      ],
     },
     stack: {
       title: "Con qué construyo",

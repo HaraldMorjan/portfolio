@@ -3,6 +3,7 @@ import { siCss, siHtml5, siJson } from "simple-icons";
 import { getPortfolio } from "../../data/portfolio";
 import { getUi, DEFAULT_LANG } from "../../data/i18n.js";
 import { ROLE_LOOKS, TRACKS, trackOf } from "../../data/experienceBoard.js";
+import { careerStart, careerYears } from "../../data/careerYears.js";
 import { resolveTech } from "../../data/techIcons.js";
 import ExperienceTimeline from "../vue/ExperienceTimeline.vue";
 
@@ -46,15 +47,12 @@ const roles = experience.map((item, i) => ({
 const now = new Date();
 
 // "Five badges in twelve years": the number follows today's date.
-const firstMonth = Date.parse(`${english.at(-1).period.split(/\s*[-\u2013]\s*/)[0]} 1`);
-const start = new Date(firstMonth);
-const startMonth = start.getFullYear() * 12 + start.getMonth();
-const years = Math.floor((now.getFullYear() * 12 + now.getMonth() - startMonth + 1) / 12);
+const years = careerYears(now);
 const title = t.title.replace("{years}", t.numbers[years] ?? years);
 ---
 
 <div class="top">
-  <h2 data-years-since={startMonth} data-title={t.title} data-numbers={JSON.stringify(t.numbers)}>{title}</h2>
+  <h2 data-years-since={careerStart} data-title={t.title} data-numbers={JSON.stringify(t.numbers)}>{title}</h2>
   <p>{t.intro}</p>
 </div>
 
