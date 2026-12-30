@@ -81,7 +81,23 @@ export const DELIVERIES = {
       es: "Partículas enlazadas que siguen o esquivan el ratón y se guardan como PNG.",
     },
   },
+  "sky-finder": {
+    art: "sky",
+    colors: { bg: "#c0dd97", fg: "#04342c", line: "#0f8a69" },
+    stack: ["Vue 3", "Canvas", "PWA", "Vitest 5", "Vite 8"],
+    branch: "main",
+    commit: "13ecb63",
+    seconds: 36,
+    deliveredAt: "2026-12-16T01:51:40Z",
+    summary: {
+      en: "Hold your phone up to the sky and it names the constellations in front of you.",
+      es: "Apunta el teléfono al cielo y te dice qué constelaciones tienes enfrente.",
+    },
+  },
 };
+
+// Branch that deploys, for the repos that don't say another one above.
+export const DEPLOY_BRANCH = "master";
 
 export const repoName = (repoUrl) =>
   repoUrl?.replace(/\/$/, "").split("/").pop() ?? "";

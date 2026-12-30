@@ -83,10 +83,10 @@ export const ui = {
       delivery: {
         title: "Packed on GitHub, delivered by Cloudflare",
         intro:
-          "These are the prototypes I've built. Every merge to master sends a package down the line. Cloudflare Pages builds it and delivers it to its own address. Pick an app to follow its last delivery.",
+          "These are the prototypes I've built. Every merge to the main branch sends a package down the line. Cloudflare Pages builds it and delivers it to its own address. Pick an app to follow its last delivery.",
         open: (t) => `Follow ${t}`,
         route: "GitHub repo and stack",
-        autoDeploy: ["Auto-deploy", "from master"],
+        autoDeploy: (branch) => ["Auto-deploy", `from ${branch}`],
         from: "From",
         to: "To",
         commit: "Commit",
@@ -365,10 +365,10 @@ export const ui = {
       delivery: {
         title: "Empacado en GitHub, entregado por Cloudflare",
         intro:
-          "Estos son los prototipos que he construido. Cada merge a master envía un paquete por la línea. Cloudflare Pages lo construye y lo entrega en su propia dirección. Elige una app para seguir su última entrega.",
+          "Estos son los prototipos que he construido. Cada merge a la rama principal envía un paquete por la línea. Cloudflare Pages lo construye y lo entrega en su propia dirección. Elige una app para seguir su última entrega.",
         open: (t) => `Seguir ${t}`,
         route: "Repositorio de GitHub y stack",
-        autoDeploy: ["Deploy automático", "desde master"],
+        autoDeploy: (branch) => ["Deploy automático", `desde ${branch}`],
         from: "De",
         to: "Para",
         commit: "Commit",

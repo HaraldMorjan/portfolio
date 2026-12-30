@@ -208,6 +208,23 @@
                 "featured": true
             },
             {
+                "title": "Sky Finder",
+                "description": "Hold your phone up to the sky and learn the constellations: an installable Vue 3 web app with a star map on Canvas that follows the phone's motion, uses your location to show the real sky, lists what's up tonight, and has a red night-vision mode.",
+                "tags": [
+                    "Vue",
+                    "Canvas",
+                    "PWA",
+                    "Vite",
+                    "JavaScript"
+                ],
+                "repoUrl": "https://github.com/HaraldMorjan/sky-finder",
+                "liveUrl": "https://sky-finder.hmorjan.dev/",
+                "autoDeploy": true,
+                "deployBranch": "main",
+                "cloudflareEdge": true,
+                "featured": true
+            },
+            {
                 "title": "Practice Projects",
                 "description": "A set of projects built to practice and explore new languages, frameworks, and patterns.",
                 "tags": [
@@ -533,6 +550,23 @@
                 "repoUrl": "https://github.com/HaraldMorjan/particle-studio",
                 "liveUrl": "https://particle-studio.hmorjan.dev/",
                 "autoDeploy": true,
+                "cloudflareEdge": true,
+                "featured": true
+            },
+            {
+                "title": "Sky Finder",
+                "description": "Apunta el teléfono al cielo y aprende las constelaciones: una app web en Vue 3 que se puede instalar, con un mapa de estrellas en Canvas que sigue el movimiento del teléfono, usa tu ubicación para mostrar el cielo real, lista lo que se ve esta noche y tiene un modo nocturno en rojo.",
+                "tags": [
+                    "Vue",
+                    "Canvas",
+                    "PWA",
+                    "Vite",
+                    "JavaScript"
+                ],
+                "repoUrl": "https://github.com/HaraldMorjan/sky-finder",
+                "liveUrl": "https://sky-finder.hmorjan.dev/",
+                "autoDeploy": true,
+                "deployBranch": "main",
                 "cloudflareEdge": true,
                 "featured": true
             },

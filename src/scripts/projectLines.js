@@ -6,7 +6,7 @@ import { paint } from "./projectArt.js";
 
 const STACKED_BELOW = 940; // keep in sync with the container queries
 const REPLAY_SPEED = 5;
-const LANE = 16.5;
+const LANES_HEIGHT = 82.5; // room for the lines inside the Cloudflare stop
 
 /** SVG path through right-angled points, with rounded corners. */
 function roundedPath(points, radius) {
@@ -26,12 +26,12 @@ function roundedPath(points, radius) {
 }
 
 /** Latest successful Cloudflare deploy of a public repo, or null. */
-async function latestDeploy(repo) {
+async function latestDeploy(repo, branch) {
   const key = `deploy:${repo}`;
   try {
     const saved = sessionStorage.getItem(key);
     if (saved) return JSON.parse(saved);
-    const api = `https://api.github.com/repos/${repo}/commits/master`;
+    const api = `https://api.github.com/repos/${repo}/commits/${branch}`;
     const [commit, checks] = await Promise.all(
       [api, `${api}/check-runs`].map(async (url) => {
         const response = await fetch(url);
@@ -41,14 +41,15 @@ async function latestDeploy(repo) {
     );
     const check = checks.check_runs.find(
       (c) =>
-        c.app?.slug === "cloudflare-workers-and-pages" &&
+        // Cloudflare builds most repos itself. The others deploy from a "deploy" job.
+        (c.app?.slug === "cloudflare-workers-and-pages" || c.name === "deploy") &&
         c.conclusion === "success" &&
         c.head_sha === commit.sha,
     );
     if (!check) return null;
-    const seconds = Math.round(
-      (Date.parse(check.completed_at) - Date.parse(commit.commit.committer.date)) / 1000,
-    );
+    // A job is timed on its own, because it can start long after the commit.
+    const start = check.name === "deploy" ? check.started_at : commit.commit.committer.date;
+    const seconds = Math.round((Date.parse(check.completed_at) - Date.parse(start)) / 1000);
     const deploy = {
       commit: commit.sha.slice(0, 7),
       deliveredAt: check.completed_at,
@@ -127,7 +128,7 @@ export function startProjectLines(root) {
     layoutKey = key;
 
     net.setAttribute("viewBox", `0 0 ${origin.width} ${origin.height}`);
-    const lane = (n) => hubY - 41 + n * LANE;
+    const lane = (n) => hubY - 41 + (n * LANES_HEIGHT) / (panels.length - 1);
 
     lines.forEach((line, i) => {
       const terminus = $("circle", line);
@@ -242,7 +243,7 @@ export function startProjectLines(root) {
   async function refresh(panel) {
     if (panel.dataset.checked) return;
     panel.dataset.checked = "true";
-    const deploy = await latestDeploy(panel.dataset.repo);
+    const deploy = await latestDeploy(panel.dataset.repo, panel.dataset.branch);
     if (!deploy || deploy.commit === panel.dataset.commit) return;
     panel.dataset.commit = deploy.commit;
     panel.dataset.seconds = deploy.seconds ?? "";
