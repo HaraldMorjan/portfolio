@@ -1,67 +1,272 @@
 ---
 import { getPortfolio } from "../data/portfolio";
 import { getUi, DEFAULT_LANG } from "../data/i18n.js";
+import { STOPS, STEP, stopsPath } from "../data/aboutDots.js";
+import { careerStart, careerYears } from "../data/careerYears.js";
 
 const { lang = DEFAULT_LANG } = Astro.props;
 const { profile } = getPortfolio(lang);
-const t = getUi(lang).about;
+const ui = getUi(lang);
+const t = ui.about;
+const numbers = ui.experience.numbers;
+const years = careerYears();
 
-const paragraphs =
-  profile.about && profile.about.length > 0 ? profile.about : [profile.bio];
+// "[0|clean architecture]" marks the words that belong to a top skill (by its
+// position in `topSkills`), and "{years}" is the time since the first role.
+const paragraphs = t.paragraphs.map((text) =>
+  text.split(/(\[[^\]]+\]|\{years\})/).map((part) => {
+    if (part === "{years}") return { years: true, text: numbers[years] ?? String(years) };
+    const [, skills, words] = part.match(/^\[([\d ]+)\|(.+)\]$/) ?? [];
+    return skills ? { skills, text: words } : { text: part };
+  }),
+);
+
+const last = (stops) => stops.at(-1).map((n) => n * STEP);
+const [endX, endY] = last(STOPS.wide);
+const [smallEndX, smallEndY] = last(STOPS.small);
 ---
 
-<section id="about" class="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
-  <div class="grid gap-8 md:grid-cols-3">
-    <div class="md:col-span-1">
-      <h2 class="text-sm font-semibold uppercase tracking-widest text-accent">
-        {t.eyebrow}
-      </h2>
-      <p class="mt-2 text-2xl font-bold text-text">{t.title}</p>
-
-      {
-        profile.topSkills && profile.topSkills.length > 0 && (
-          <div class="mt-6">
-            <p class="text-xs font-semibold uppercase tracking-widest text-muted">
-              {t.topSkills}
-            </p>
-            <ul class="mt-3 flex flex-wrap gap-2">
-              {profile.topSkills.map((skill) => (
-                <li class="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface/60 px-3 py-1 text-xs font-medium text-muted backdrop-blur transition hover:border-accent hover:text-text">
-                  <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-                  {skill}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )
-      }
+<section id="about">
+  <canvas aria-hidden="true"></canvas>
+  <svg class="link" aria-hidden="true"><path pathLength="1"></path><path pathLength="1"></path></svg>
+  <div class="inner mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
+    <div class="board">
+      <div class="dots" aria-hidden="true"></div>
+      <svg class="line wide" aria-hidden="true">
+        <path pathLength="1" d={stopsPath(STOPS.wide, -120)}></path>
+        <path class="tail" pathLength="1" d={`M${endX} ${endY}V${endY + 1200}`}></path>
+      </svg>
+      <svg class="line small" aria-hidden="true">
+        <path pathLength="1" d={stopsPath(STOPS.small, -120)}></path>
+        <path class="tail" pathLength="1" d={`M${smallEndX} ${smallEndY}v${STEP * 2}`}></path>
+      </svg>
+      <ul class="stops" aria-label={t.topSkills}>
+        {
+          profile.topSkills.map((skill, i) => (
+            <li
+              style={`--x:${STOPS.wide[i][0]};--y:${STOPS.wide[i][1]};--xs:${STOPS.small[i][0]};--ys:${STOPS.small[i][1]}`}
+            >
+              <button type="button" aria-pressed={i === 0 ? "true" : "false"}><span>{skill}</span></button>
+            </li>
+          ))
+        }
+      </ul>
     </div>
-
-    <div class="md:col-span-2">
-      <div class="space-y-4 text-lg leading-relaxed text-muted">
-        {paragraphs.map((p) => <p>{p}</p>)}
-      </div>
-
-      <p class="mt-6 inline-flex items-center gap-2 text-sm font-medium text-muted">
-        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-          <circle cx="12" cy="10" r="3" />
-        </svg>
-        {profile.location}
-      </p>
-
+    <div class="copy">
+      <h2>{t.title}</h2>
       {
-        profile.mobility && (
-          <p class="mt-4 flex items-start gap-2 rounded-xl border border-border bg-surface/60 p-4 text-sm leading-relaxed text-muted">
-            <svg class="mt-0.5 h-4 w-4 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="10" />
-              <path d="M2 12h20" />
-              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-            </svg>
-            <span>{profile.mobility}</span>
+        paragraphs.map((parts) => (
+          <p>
+            {parts.map((part) =>
+              part.years ? (
+                <span data-years-since={careerStart} data-title="{years}" data-numbers={JSON.stringify(numbers)}>{part.text}</span>
+              ) : part.skills ? (
+                <span class:list={["words", { on: part.skills.split(" ").includes("0") }]} data-skills={part.skills}>{part.text}</span>
+              ) : (
+                part.text
+              ),
+            )}
           </p>
-        )
+        ))
       }
     </div>
   </div>
 </section>
+
+<script>
+  import { startAboutDots } from "../scripts/aboutDots.js";
+
+  const section = document.querySelector("#about");
+  if (section) startAboutDots(section);
+</script>
+
+<style>
+  section {
+    --strong: color-mix(in srgb, var(--accent-strong) 88%, #000);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: var(--text);
+    font: 500 18px/1.62 Barlow, "Helvetica Neue", Arial, sans-serif;
+  }
+  :global(.dark) section {
+    --strong: color-mix(in srgb, var(--accent) 72%, #fff);
+  }
+  canvas,
+  .link {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: 372px minmax(0, 1fr);
+    gap: 64px;
+  }
+
+  /* The dots of the hero go on through this section, lined up with the line. */
+  .board {
+    --step: 24px;
+    --left: 16px;
+    position: relative;
+    height: 470px;
+  }
+  .dots {
+    position: absolute;
+    left: calc(var(--left) - var(--step) * 80);
+    top: calc(var(--step) * -10);
+    width: calc(var(--step) * 260);
+    height: 2000px;
+    margin: -1px;
+    background: radial-gradient(circle at 1px 1px, var(--border) 1.2px, transparent 0) 0 0 / var(--step) var(--step);
+    pointer-events: none;
+    z-index: -1;
+  }
+  svg {
+    fill: none;
+    stroke: var(--accent);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .line {
+    position: absolute;
+    left: var(--left);
+    top: 0;
+    width: 1px;
+    height: 1px;
+    overflow: visible;
+    stroke-width: 7;
+    pointer-events: none;
+  }
+  .small {
+    display: none;
+  }
+  .link path {
+    stroke-width: 2.5;
+    stroke-dasharray: 1 1;
+  }
+  .link path + path {
+    stroke-width: 5;
+  }
+
+  li {
+    position: absolute;
+    left: calc(var(--left) + var(--x) * var(--step));
+    top: calc(var(--y) * var(--step));
+  }
+  button {
+    position: absolute;
+    left: -11px;
+    top: -18px;
+    display: flex;
+    align-items: center;
+    height: 36px;
+    padding-left: 26px;
+    font-size: 20px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  button::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 22px;
+    height: 22px;
+    border: 4px solid var(--accent);
+    border-radius: 50%;
+    background: var(--bg);
+    transition: scale 0.2s, background-color 0.2s;
+  }
+  button span {
+    margin-left: 5px;
+    padding: 0 8px 0 3px;
+    line-height: 1.2;
+    background: var(--bg);
+  }
+  button:hover::before {
+    scale: 1.2;
+  }
+  button[aria-pressed="true"] {
+    color: var(--strong);
+  }
+  button[aria-pressed="true"]::before {
+    scale: 1.25;
+    background: var(--accent);
+  }
+  button:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .copy {
+    position: relative;
+  }
+  h2 {
+    margin-bottom: 24px;
+    font: 900 clamp(46px, 6.4vw, 62px) / 0.88 "Big Shoulders Display", Impact, sans-serif;
+    text-wrap: balance;
+  }
+  .copy p + p {
+    margin-top: 14px;
+  }
+  .words {
+    white-space: nowrap;
+    transition-property: none; /* the line is measured right after it turns bold */
+  }
+  .on {
+    color: var(--strong);
+    font-weight: 700;
+  }
+
+  /* The line draws itself once, when the section comes into view. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .line path {
+      stroke-dasharray: 1 1.1;
+      stroke-dashoffset: 1.05;
+    }
+    .drawn .line path {
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1.9s cubic-bezier(0.5, 0, 0.6, 1);
+    }
+    .drawn .line .tail {
+      transition: stroke-dashoffset 0.9s 1.8s linear;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 28px;
+    }
+    .board {
+      --left: 0px;
+    }
+    .wide {
+      display: none;
+    }
+    .small {
+      display: block;
+    }
+    li {
+      left: calc(var(--xs) * var(--step));
+      top: calc(var(--ys) * var(--step));
+    }
+    .words {
+      white-space: normal;
+    }
+    .on {
+      text-decoration: underline;
+      text-decoration-color: var(--accent);
+      text-decoration-thickness: 3px;
+      text-underline-offset: 4px;
+    }
+  }
+  @media (max-width: 639px) {
+    section {
+      font-size: 17px;
+    }
+  }
+</style>
