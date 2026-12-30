@@ -25,7 +25,7 @@ export function getPortfolio(lang = DEFAULT_LANG) {
   };
 }
 
-export export const DEFAULT_DEPLOY_BRANCH = "master";
+export const DEFAULT_DEPLOY_BRANCH = "master";
 
 export function githubRepoFromUrl(repoUrl) {
   const match = repoUrl?.match(/github\.com\/([^/]+\/[^/?#]+)/);
