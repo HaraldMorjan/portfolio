@@ -6,7 +6,6 @@ import { getPortfolio, projectLiveHost } from "../../data/portfolio";
 import { DELIVERIES, formatDelivered, repoName } from "../../data/deliveries.js";
 import { resolveTech } from "../../data/techIcons.js";
 import { barcode } from "../../scripts/barcode.js";
-import HowIShipContent from "./HowIShipContent.astro";
 
 const { lang = DEFAULT_LANG } = Astro.props;
 const { projects } = getPortfolio(lang);
@@ -184,10 +183,6 @@ const link = { target: "_blank", rel: "noopener noreferrer" };
             </div>
         )
     }
-</div>
-
-<div class="mt-10">
-    <HowIShipContent lang={lang} />
 </div>
 
 <script>

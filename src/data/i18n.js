@@ -92,58 +92,6 @@ export const ui = {
         screenshot: (t) => `Screenshot of ${t}`,
         moreTitle: "Also on GitHub",
       },
-      shipping: {
-        eyebrow: "How I ship",
-        title: "Push to deploy, every time",
-        intro:
-          "I treat personal projects like production: one subdomain per product, automated builds, zero manual uploads, and Cloudflare in front of every public URL.",
-        steps: [
-          {
-            title: "Push",
-            description: "A merge to master triggers Cloudflare Pages in each repo.",
-          },
-          {
-            title: "Build",
-            description: "Cloudflare installs dependencies and runs the production build, and GitHub Actions checks it too.",
-          },
-          {
-            title: "Deploy",
-            description: "Cloudflare Pages publishes dist/ to its global network.",
-          },
-          {
-            title: "Live",
-            description: "Each app gets its own *.hmorjan.dev subdomain behind Cloudflare.",
-          },
-        ],
-        pipeline: "Pipeline",
-        cloudflare: {
-          eyebrow: "Edge layer",
-          title: "Cloudflare on every live demo",
-          intro:
-            "Spinning up a new project means wiring DNS and edge settings too — the same checklist every time, not a one-off for the portfolio.",
-          items: [
-            {
-              label: "One subdomain per product",
-              detail: "A proxied CNAME points each subdomain to its own Pages project, no nested paths.",
-            },
-            {
-              label: "HTTPS at the edge",
-              detail: "Cloudflare issues the certificates and serves the files, with no separate origin server.",
-            },
-            {
-              label: "DDoS protection",
-              detail: "Orange-cloud proxy on every public site record.",
-            },
-            {
-              label: "DNS-only exceptions",
-              detail: "MX and SPF stay outside the proxy so mail keeps working.",
-            },
-          ],
-          everyProject: "Every live project below uses this same edge setup.",
-        },
-        workflowAlt: "Portfolio deploy workflow status on GitHub Actions",
-        viewPipeline: "View portfolio deploy workflow",
-      },
       featured: "Featured",
       autoDeploy: "Auto-deploy",
       cloudflareEdge: "Cloudflare edge",
@@ -392,58 +340,6 @@ export const ui = {
         live: "En vivo",
         screenshot: (t) => `Captura de ${t}`,
         moreTitle: "También en GitHub",
-      },
-      shipping: {
-        eyebrow: "Cómo publico",
-        title: "Push to deploy, siempre",
-        intro:
-          "Trato mis proyectos personales como producción: un subdominio por producto, builds automatizados, cero subidas manuales y Cloudflare delante de cada URL pública.",
-        steps: [
-          {
-            title: "Push",
-            description: "Un merge a master dispara Cloudflare Pages en cada repo.",
-          },
-          {
-            title: "Build",
-            description: "Cloudflare instala dependencias y ejecuta el build de producción, y GitHub Actions también lo comprueba.",
-          },
-          {
-            title: "Deploy",
-            description: "Cloudflare Pages publica dist/ en su red global.",
-          },
-          {
-            title: "Live",
-            description: "Cada app tiene su subdominio *.hmorjan.dev detrás de Cloudflare.",
-          },
-        ],
-        pipeline: "Pipeline",
-        cloudflare: {
-          eyebrow: "Capa edge",
-          title: "Cloudflare en cada demo en vivo",
-          intro:
-            "Levantar un proyecto nuevo incluye DNS y edge — la misma checklist cada vez, no un arreglo puntual del portafolio.",
-          items: [
-            {
-              label: "Un subdominio por producto",
-              detail: "Un CNAME proxied dirige cada subdominio a su propio proyecto de Pages, sin rutas anidadas.",
-            },
-            {
-              label: "HTTPS en el edge",
-              detail: "Cloudflare emite los certificados y sirve los archivos, sin un servidor de origen aparte.",
-            },
-            {
-              label: "Protección DDoS",
-              detail: "Proxy nube naranja en cada registro de sitio público.",
-            },
-            {
-              label: "Excepciones DNS only",
-              detail: "MX y SPF quedan fuera del proxy para que el correo siga funcionando.",
-            },
-          ],
-          everyProject: "Cada proyecto en vivo abajo usa esta misma configuración edge.",
-        },
-        workflowAlt: "Estado del workflow de deploy del portafolio en GitHub Actions",
-        viewPipeline: "Ver workflow de deploy del portafolio",
       },
       featured: "Destacado",
       autoDeploy: "Auto-deploy",
