@@ -11,7 +11,7 @@ export const LINKS = {
   Astro: ["sudoku", "toolbox", "site", "role:0"],
   React: ["sudoku", "scrumer", "toolbox", "site", "role:2"],
   ExtJS: ["ops-console", "role:2"],
-  Vue: ["focusstudio", "regexlab", "site", "role:0"],
+  Vue: ["focusstudio", "regexlab", "sky-finder", "site", "role:0"],
   JavaScript: ["live", "toolbox", "site", "role:1", "role:2", "role:3"],
   TypeScript: ["toolbox", "site"],
   "Tailwind CSS": ["focusstudio", "scrumer", "regexlab", "toolbox", "site"],

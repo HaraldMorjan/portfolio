@@ -1,9 +1,9 @@
 ---
 import { Image } from "astro:assets";
-import { siPinia, siVite } from "simple-icons";
+import { siPinia, siPwa, siVite, siVitest } from "simple-icons";
 import { DEFAULT_LANG, getUi } from "../../data/i18n.js";
 import { getPortfolio, projectLiveHost } from "../../data/portfolio";
-import { DELIVERIES, formatDelivered, repoName } from "../../data/deliveries.js";
+import { DELIVERIES, DEPLOY_BRANCH, formatDelivered, repoName } from "../../data/deliveries.js";
 import { resolveTech } from "../../data/techIcons.js";
 import { barcode } from "../../scripts/barcode.js";
 
@@ -20,14 +20,14 @@ const shots = import.meta.glob("../../assets/projects/*.jpg", {
 // Same order as portfolio.json.
 const all = projects.map((project) => {
     const repo = repoName(project.repoUrl);
-    return { ...project, repo, ...DELIVERIES[repo], hasPanel: repo in DELIVERIES };
+    return { ...project, repo, branch: DEPLOY_BRANCH, ...DELIVERIES[repo], hasPanel: repo in DELIVERIES };
 });
 const apps = all.filter((p) => p.hasPanel);
 const others = all.filter((p) => !p.hasPanel);
 
 const github = resolveTech("GitHub");
 const cloudflare = resolveTech("Cloudflare");
-const extraIcons = { Pinia: siPinia, Vite: siVite };
+const extraIcons = { Pinia: siPinia, PWA: siPwa, Vite: siVite, Vitest: siVitest };
 const stop = (label) => {
     const name = label.replace(/ [\d.]+$/, "");
     const icon =
@@ -76,6 +76,7 @@ const link = { target: "_blank", rel: "noopener noreferrer" };
                     style={`--b:${p.colors.bg};--f:${p.colors.fg};--l:${p.colors.line}`}
                     data-art={p.art}
                     data-repo={p.repoUrl.split("github.com/")[1]}
+                    data-branch={p.branch}
                     data-commit={p.commit}
                     data-seconds={p.seconds}
                 >
@@ -126,7 +127,7 @@ const link = { target: "_blank", rel: "noopener noreferrer" };
                                 <div class="lb">
                                     <div class="hd">
                                         <svg class="i" viewBox="0 0 24 24" style={`fill:#${cloudflare.hex}`} aria-hidden="true"><path d={cloudflare.path} /></svg>
-                                        <span>{t.autoDeploy[0]}<br />{t.autoDeploy[1]}</span>
+                                        <span>{t.autoDeploy(p.branch)[0]}<br />{t.autoDeploy(p.branch)[1]}</span>
                                         <strong>{p.seconds} s</strong>
                                     </div>
                                     <div class="fr">
