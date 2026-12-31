@@ -230,20 +230,6 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.by {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin-top: 14px;
-  font-size: 15px;
-  font-weight: 600;
-}
-.by svg {
-  width: 18px;
-  height: 18px;
-  fill: currentColor;
-}
-
 /* Same limit as NARROW in stickerBoard.js */
 @container (max-width: 899.98px) {
   .panel {

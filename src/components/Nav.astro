@@ -32,9 +32,9 @@ const brandHref = isDev ? localizedPath(lang, "/") : "#main";
 ---
 
 <header
-  class="sticky top-0 z-50 border-b border-border bg-bg/80 backdrop-blur-md"
+  class:list={[!isDev && "site-font", "sticky top-0 z-50 border-b border-border bg-bg/80 backdrop-blur-md"]}
 >
-  <nav class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
+  <nav class="mx-auto flex h-16 max-w-(--page) items-center justify-between px-4 sm:px-6">
     <a
       href={brandHref}
       class="flex items-center gap-2 font-semibold text-text"
@@ -124,7 +124,7 @@ const brandHref = isDev ? localizedPath(lang, "/") : "#main";
         id="nav-mobile"
         class="hidden border-t border-border bg-bg/95 backdrop-blur-md md:hidden"
       >
-        <ul class="mx-auto flex max-w-5xl flex-col gap-1 px-4 py-3 sm:px-6">
+        <ul class="mx-auto flex max-w-(--page) flex-col gap-1 px-4 py-3 sm:px-6">
           {links.map((l) => (
             <li>
               <a
@@ -199,3 +199,13 @@ const brandHref = isDev ? localizedPath(lang, "/") : "#main";
     );
   }
 </script>
+
+<style>
+  .site-font {
+    font: 600 17px/1.45 Barlow, "Helvetica Neue", Arial, sans-serif;
+  }
+  .site-font ul a {
+    font-size: 17px;
+    font-weight: 600;
+  }
+</style>

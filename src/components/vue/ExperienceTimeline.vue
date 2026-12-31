@@ -55,12 +55,6 @@ const items = computed(() =>
         months % 12 && plural(months % 12, t.month),
       ].filter(Boolean).join(" "),
       place: role.location?.split("·").pop().trim(),
-      points: (role.highlights ?? []).map((text) => {
-        const cut = text.indexOf(": ");
-        return cut > 0 && cut < 40
-          ? { label: text.slice(0, cut), text: text.slice(cut + 2) }
-          : { label: "", text };
-      }),
       logos: logosOf(role.skills),
     };
   }),
@@ -484,11 +478,10 @@ onBeforeUnmount(() => {
         <h3 tabindex="-1">{{ current.role }}</h3>
         <p class="where">{{ current.company }}</p>
         <p class="where">{{ current.dates }}, {{ current.duration }}. {{ current.place }}.</p>
-        <p class="about">{{ current.description }}</p>
+        <p v-if="current.results.result" class="result">{{ current.results.result }}</p>
+        <p class="about">{{ current.results.about }}</p>
         <ul class="points">
-          <li v-for="point in current.points" :key="point.text">
-            <strong v-if="point.label">{{ point.label }}</strong>{{ point.text }}
-          </li>
+          <li v-for="text in current.results.points" :key="text">{{ text }}</li>
         </ul>
         <div class="groups">
           <div v-for="channel in channels.filter((c) => c.skills.length)" :key="channel.id">
@@ -505,9 +498,6 @@ onBeforeUnmount(() => {
           </div>
         </div>
       </div>
-      <p class="vue">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 1.61h-9.94L12 5.16 9.94 1.61H0l12 20.78L24 1.61ZM12 14.08 5.16 2.27h4.43L12 6.41l2.41-4.14h4.43L12 14.08Z" /></svg>{{ t.builtWith }}
-      </p>
     </article>
   </div>
 </template>
@@ -610,8 +600,9 @@ h3 { font: 900 46px/0.92 var(--big); text-wrap: balance; }
 .where { font-weight: 700; margin-top: 2px; }
 h3 + .where { margin-top: 10px; }
 .about { margin-top: 14px; font-size: 18px; max-width: 60ch; }
-.points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 28px; margin-top: 20px; font-size: 16px; line-height: 1.4; }
-.points strong { display: block; font-size: 17px; font-weight: 800; }
+.points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 28px; margin-top: 20px; font-size: 18px; line-height: 1.4; }
+.result { max-width: 54ch; margin-top: 20px; font-size: 25px; font-weight: 700; line-height: 1.28; text-wrap: pretty; }
+@container (max-width: 779px) { .result { font-size: 21px; } }
 .groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; margin-top: 24px; }
 .groups h4 { font-size: 17px; font-weight: 800; }
 .skills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
@@ -619,7 +610,6 @@ h3 + .where { margin-top: 10px; }
 .tile { display: grid; place-items: center; flex: none; width: 24px; height: 24px; margin-left: -6px; background: #fff; }
 .skills button:hover { background: color-mix(in srgb, currentColor 26%, transparent); }
 .skills [aria-pressed="true"] { outline: 3px solid currentColor; outline-offset: -3px; }
-.vue { display: flex; align-items: center; gap: 7px; margin-top: auto; padding-top: 22px; font-size: 15px; font-weight: 600; }
 
 @container (max-width: 960px) {
   .badge strong { font-size: 20px; }

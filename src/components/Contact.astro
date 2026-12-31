@@ -12,8 +12,7 @@ const qr = contactQr();
 const texts = JSON.stringify({ sayHello: t.sayHello, sendIt: t.sendIt, form: t.form });
 ---
 
-<div class="ground">
-<section id="contact" class="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20" data-email={email} data-texts={texts}>
+<section id="contact" class="mx-auto max-w-(--page) px-4 py-16 sm:px-6 sm:py-20" data-email={email} data-texts={texts}>
   <div class="table">
     <i class="shadow" aria-hidden="true"></i>
     <div class="card">
@@ -75,7 +74,6 @@ const texts = JSON.stringify({ sayHello: t.sayHello, sendIt: t.sendIt, form: t.f
     </ul>
   </div>
 </section>
-</div>
 
 <script>
   import { startContactCard } from "../scripts/contactCard.js";
@@ -85,9 +83,6 @@ const texts = JSON.stringify({ sayHello: t.sayHello, sendIt: t.sendIt, form: t.f
 </script>
 
 <style>
-  .ground {
-    background: radial-gradient(circle at 1px 1px, var(--border) 1.2px, transparent 0) 50% 0 / 24px 24px;
-  }
   section {
     --strong: color-mix(in srgb, var(--accent-strong) 88%, #000);
     /* Greens of the card. They follow the accent color of the site. */
@@ -319,12 +314,12 @@ const texts = JSON.stringify({ sayHello: t.sayHello, sendIt: t.sendIt, form: t.f
     min-height: 48px;
     padding: 0 26px;
     border-radius: 12px;
-    background: var(--accent-strong);
-    color: var(--accent-contrast);
+    background: var(--second);
+    color: var(--second-contrast);
     font-weight: 700;
   }
   .main:hover {
-    background: color-mix(in srgb, var(--accent-strong) 85%, #000);
+    background: color-mix(in srgb, var(--second) 80%, #fff);
   }
   .main:disabled {
     opacity: 0.7;
