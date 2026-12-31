@@ -1,6 +1,17 @@
 ---
-import { DEFAULT_LANG, getUi } from "../data/i18n.js";
+import { DEFAULT_LANG, getUi, localizedPath } from "../data/i18n.js";
 import { getPortfolio } from "../data/portfolio";
+import { careerStart, careerYears, withYears } from "../data/careerYears.js";
+import {
+  PAGE_TREE,
+  REACT_CODE,
+  ROLES_LAYER,
+  SQL_CODE,
+  STACK_LAYER,
+  codeParts,
+  roleBars,
+  stackGroups,
+} from "../data/heroLayers.js";
 import SocialLinks from "./SocialLinks.astro";
 
 const { lang = DEFAULT_LANG } = Astro.props;
@@ -8,229 +19,803 @@ const { profile, techStack, experience } = getPortfolio(lang);
 const t = getUi(lang).hero;
 
 const initials = profile.name
-    .split(" ")
-    .map((p) => p[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
+  .split(" ")
+  .map((part) => part[0])
+  .join("")
+  .slice(0, 2)
+  .toUpperCase();
 
-// Credibility stats (derived from the data so they stay accurate).
-const years = new Date().getFullYear() - 2014;
-const techCount = techStack.reduce((n, c) => n + c.items.length, 0);
+const bars = roleBars(getPortfolio(DEFAULT_LANG).experience);
+const groups = stackGroups(techStack, t.layers.tools);
+const techCount = techStack.reduce((count, group) => count + group.items.length, 0);
+const rolesTitle = t.layers.roles.replace("{year}", String(Math.floor(careerStart / 12)));
+
+// Texts with {years} follow the visitor's date (see ExperienceContent.astro).
+const yearsText = "{years}+";
 const stats = [
-    { value: `${years}+`, label: t.stats.years },
-    { value: `${experience.length}`, label: t.stats.roles },
-    { value: `${techCount}+`, label: t.stats.technologies },
+  { value: `${careerYears()}+`, years: true, label: t.stats.years, layer: ROLES_LAYER },
+  { value: `${experience.length}`, label: t.stats.roles, layer: ROLES_LAYER },
+  { value: `${techCount}+`, label: t.stats.technologies, layer: STACK_LAYER },
 ];
+const snippets = [
+  { title: t.layers.react, code: codeParts(REACT_CODE) },
+  { title: t.layers.sql, code: codeParts(SQL_CODE) },
+];
+const time = new Intl.DateTimeFormat(lang, { hour: "numeric", minute: "2-digit", timeZone: "America/Guatemala" }).format();
 ---
 
-<section id="top" class="relative overflow-hidden border-b border-border">
-    <!-- Layered background (all follow the live accent color) -->
-    <div
-        class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(45rem_35rem_at_70%_-10%,color-mix(in_srgb,var(--accent)_22%,transparent),transparent)]"
-    >
-    </div>
-    <div
-        class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_1px_1px,var(--border)_1px,transparent_0)] opacity-50 [background-size:24px_24px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_72%)]"
-    >
-    </div>
-    <div
-        class="pointer-events-none absolute -right-20 top-10 -z-10 h-72 w-72 rounded-full bg-accent opacity-15 blur-3xl"
-    >
-    </div>
+<section id="top">
+  <div class="under" aria-hidden="true"></div>
 
-    <div class="mx-auto max-w-5xl px-4 py-20 sm:px-6 sm:py-28">
-        <div
-            class="flex flex-col items-start gap-10 md:flex-row md:items-center md:gap-10"
-        >
-            <!-- Avatar -->
-            <div
-                class="flex animate-rise flex-col items-start gap-4 md:shrink-0 md:items-center"
-            >
-                <div id="hero-avatar" class="group relative">
-                    <div
-                        class="absolute -inset-1.5 -z-10 rounded-[1.75rem] bg-gradient-to-br from-accent to-transparent opacity-70 blur-md transition group-hover:opacity-100"
-                    >
-                    </div>
-                    {
-                        profile.avatar ? (
-                            <img
-                                src={profile.avatar}
-                                alt={profile.name}
-                                class="h-28 w-28 rounded-3xl object-cover shadow-xl ring-1 ring-white/10"
-                            />
-                        ) : (
-                            <div class="flex h-28 w-28 items-center justify-center rounded-3xl bg-accent text-4xl font-bold text-accent-contrast shadow-xl ring-1 ring-white/10">
-                                {initials}
-                            </div>
-                        )
-                    }
+  <div class="sheet">
+    <canvas class="line no-theme-transition" aria-hidden="true"></canvas>
+    <div class="column mx-auto max-w-5xl px-4 sm:px-6">
+      <div class="scene">
+        <i class="floor"></i>
+        <div class="stack">
+          <div class="layer front photo" style="--depth:0" aria-hidden="false">
+            {
+              profile.avatar ? (
+                <img src={profile.avatar} alt={profile.name} draggable="false" />
+              ) : (
+                <span class="initials" aria-hidden="true">{initials}</span>
+              )
+            }
+          </div>
+          <div class="layer" style="--depth:1" aria-hidden="true">
+            <p class="title">{rolesTitle}</p>
+            <ul class="roles">
+              {t.layers.roleNames.map((name, i) => (
+                <li>
+                  {name}
+                  <i style={`margin-left:${bars[i].left.toFixed(1)}%;width:${bars[i].width.toFixed(1)}%`} />
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div class="layer" style="--depth:2" aria-hidden="true">
+            <p class="title">{t.layers.page}</p>
+            <ul class="tree">
+              <li>Portfolio.astro</li>
+              {PAGE_TREE.map((name) => <li>{name}</li>)}
+            </ul>
+          </div>
+          {
+            snippets.map(({ title, code }, i) => (
+              <div class="layer" style={`--depth:${3 + i}`} aria-hidden="true">
+                <p class="title">{title}</p>
+                <pre>{code.map(({ text, kind }) => (kind ? <span class={kind}>{text}</span> : text))}</pre>
+              </div>
+            ))
+          }
+          <div class="layer" style="--depth:5" aria-hidden="true">
+            <p class="title">{t.layers.mba}</p>
+            <p class="quote">{t.layers.mbaText}</p>
+          </div>
+          <div class="layer" style="--depth:6" aria-hidden="true">
+            <p class="title">{t.layers.stack}</p>
+            <dl class="tech">
+              {groups.map((group) => (
+                <div>
+                  <dt>{group.name}</dt>
+                  <dd>{group.items.join(", ")}</dd>
                 </div>
-
-                <p
-                    class="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-border bg-surface/70 px-5 py-1.5 text-sm font-medium text-muted backdrop-blur"
-                >
-                    <span class="relative flex h-2 w-2">
-                        <span
-                            class="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75"
-                        ></span>
-                        <span
-                            class="relative inline-flex h-2 w-2 rounded-full bg-green-500"
-                        ></span>
-                    </span>
-                    {t.available}
-                </p>
-            </div>
-
-            <!-- Intro -->
-            <div class="min-w-0 md:flex-1">
-                <h1
-                    class="hero-name animate-rise text-5xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl"
-                >
-                    {profile.name}
-                </h1>
-
-                <p
-                    class="mt-4 flex animate-rise flex-wrap items-center gap-x-2 font-mono text-lg font-semibold text-text sm:text-xl"
-                    style="animation-delay:60ms"
-                >
-                    <span class="text-accent" aria-hidden="true">&gt;</span>
-                    {profile.role}
-                    <span
-                        class="cursor-blink inline-block h-5 w-[3px] translate-y-0.5 rounded-full bg-accent"
-                        aria-hidden="true"></span>
-                </p>
-
-                {
-                    profile.badges && profile.badges.length > 0 && (
-                        <ul
-                            class="mt-5 flex animate-rise flex-wrap gap-2"
-                            style="animation-delay:120ms"
-                        >
-                            {profile.badges.map((badge) => (
-                                <li class="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface/60 px-3 py-1 text-xs font-medium text-muted backdrop-blur transition hover:border-accent hover:text-text">
-                                    <span
-                                        class="h-1.5 w-1.5 rounded-full bg-accent"
-                                        aria-hidden="true"
-                                    />
-                                    {badge}
-                                </li>
-                            ))}
-                        </ul>
-                    )
-                }
-
-                <p
-                    class="mt-6 w-full max-w-none animate-rise text-lg leading-relaxed text-muted"
-                    style="animation-delay:180ms"
-                >
-                    {profile.tagline}
-                </p>
-
-                <!-- Stats -->
-                <dl
-                    class="mt-8 flex animate-rise flex-wrap gap-x-10 gap-y-4"
-                    style="animation-delay:240ms"
-                >
-                    {
-                        stats.map((s) => (
-                            <div>
-                                <dt class="text-3xl font-extrabold tracking-tight text-text">
-                                    {s.value}
-                                </dt>
-                                <dd class="mt-0.5 text-xs font-medium uppercase tracking-widest text-muted">
-                                    {s.label}
-                                </dd>
-                            </div>
-                        ))
-                    }
-                </dl>
-
-                <div
-                    class="mt-9 flex animate-rise flex-wrap items-center gap-3"
-                    style="animation-delay:300ms"
-                >
-                    <a
-                        href="#projects"
-                        class="group inline-flex items-center gap-2 rounded-xl bg-accent-strong px-6 py-3 text-sm font-semibold text-accent-contrast shadow-lg shadow-accent/25 transition hover:-translate-y-0.5 hover:shadow-accent/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                    >
-                        {t.viewWork}
-                        <svg
-                            class="h-4 w-4 transition group-hover:translate-x-0.5"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
-                        >
-                            <path d="M5 12h14"></path>
-                            <path d="m12 5 7 7-7 7"></path>
-                        </svg>
-                    </a>
-                    <a
-                        href="#contact"
-                        class="inline-flex items-center gap-2 rounded-xl border border-border bg-surface/40 px-6 py-3 text-sm font-semibold text-text backdrop-blur transition hover:-translate-y-0.5 hover:border-accent hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                    >
-                        {t.getInTouch}
-                    </a>
-                    {
-                        profile.resumeUrl && (
-                            <a
-                                href={profile.resumeUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="inline-flex items-center gap-2 px-2 py-3 text-sm font-semibold text-muted underline-offset-4 transition hover:text-accent hover:underline"
-                            >
-                                {t.resume}
-                            </a>
-                        )
-                    }
-                </div>
-
-                <p
-                    class="mt-6 animate-rise text-base italic text-muted/90"
-                    style="animation-delay:360ms"
-                >
-                    {t.devModeBefore}{" "}
-                    <button
-                        type="button"
-                        id="hero-dev-mode-hint"
-                        class="inline-flex items-center gap-1 font-medium not-italic text-accent underline-offset-4 transition hover:text-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                    >
-                        {t.tryDevMode}
-                        <svg
-                            class="h-4 w-4"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
-                        >
-                            <path d="m9 8-4 4 4 4"></path>
-                            <path d="m15 8 4 4-4 4"></path>
-                        </svg>
-                    </button>
-                </p>
-
-                <SocialLinks class="mt-8" emailAsForm />
-            </div>
+              ))}
+            </dl>
+          </div>
         </div>
+      </div>
+
+      <div class="intro">
+        <p class="status">
+          <b>{t.available}</b>
+          <span>{profile.location.split(",")[0]}, <time data-guatemala-time={lang}>{time}</time></span>
+        </p>
+        <h1>{profile.name}</h1>
+        <p class="role"><i aria-hidden="true">&gt;</i>{profile.role}<span class="cursor" aria-hidden="true"></span></p>
+        <p class="tagline">{profile.tagline}</p>
+        <ul class="chips">
+          {profile.badges.map((badge, i) => (
+            <li>
+              <button type="button" data-layer={i + 1} aria-pressed="false">
+                {badge.includes("{years}") ? (
+                  <span data-years-since={careerStart} data-title={badge}>{withYears(badge)}</span>
+                ) : (
+                  badge
+                )}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div class="stats">
+          {stats.map(({ value, label, layer, years }) => (
+            <button type="button" data-layer={layer} aria-pressed="false">
+              <b data-years-since={years && careerStart} data-title={years && yearsText}>{value}</b>
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="actions">
+        <a class="main" href="#projects">{t.viewWork}</a>
+        <a href="#contact">{t.getInTouch}</a>
+        {
+          profile.resumeUrl && (
+            <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer">{t.resume}</a>
+          )
+        }
+        <div class="social"><SocialLinks emailAsForm /></div>
+      </div>
     </div>
+  </div>
+
+  <canvas class="fold" aria-hidden="true"></canvas>
+  <a class="corner" href={localizedPath(lang, "/dev")} title={t.openDevMode}><span>{t.devMode}</span></a>
 </section>
 
-<style>
-    .hero-name {
-        background: linear-gradient(
-            120deg,
-            var(--text) 38%,
-            color-mix(in srgb, var(--accent) 85%, var(--text))
-        );
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
+<script>
+  import { startHeroLine } from "../scripts/heroLine.js";
+  import { startPaperCorner } from "../scripts/paperCorner.js";
+
+  const hero = document.querySelector<HTMLElement>("#top");
+  if (hero) {
+    const line = startHeroLine(hero);
+    startPaperCorner(hero, { onTouch: line.pulse });
+
+    const clock = hero.querySelector<HTMLElement>("[data-guatemala-time]");
+    if (clock) {
+      const format = new Intl.DateTimeFormat(clock.dataset.guatemalaTime, {
+        hour: "numeric",
+        minute: "2-digit",
+        timeZone: "America/Guatemala",
+      });
+      const update = () => (clock.textContent = format.format(new Date()));
+      update();
+      setInterval(update, 20000);
     }
+  }
+</script>
+
+<style>
+  section {
+    --green: color-mix(in srgb, var(--accent-strong) 88%, #000);
+    --chip: color-mix(in srgb, var(--accent) 17%, var(--bg));
+    --glass-edge: color-mix(in srgb, var(--accent) 52%, #fff);
+    --glass-side: color-mix(in srgb, var(--accent) 70%, #456);
+    --ink: color-mix(in srgb, var(--accent-strong) 38%, #101a11);
+    position: relative;
+    display: grid;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  :global(.dark) section {
+    --green: color-mix(in srgb, var(--accent) 72%, #fff);
+    --chip: color-mix(in srgb, var(--accent) 24%, var(--bg));
+    --ink: #e6f5e5;
+  }
+  section > * {
+    grid-area: 1 / 1;
+  }
+  i {
+    font-style: normal;
+  }
+
+  /* What is under the paper, until the dev view has loaded there. */
+  .under {
+    position: absolute;
+    inset: 0;
+    background: #060d07;
+  }
+  .under :global(iframe) {
+    position: absolute;
+    left: 0;
+    max-width: none;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .under :global(iframe.ready) {
+    opacity: 1;
+  }
+  .sheet {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-width: 0;
+    padding-block: 32px;
+    overflow: hidden;
+    background:
+      radial-gradient(
+        circle 230px at calc(100% - 64px) 184px,
+        color-mix(in srgb, var(--accent) 15%, transparent),
+        color-mix(in srgb, var(--accent) 8%, transparent) 45%,
+        transparent
+      ),
+      radial-gradient(45rem 35rem at 70% -10%, color-mix(in srgb, var(--accent) 22%, transparent), transparent),
+      var(--bg);
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  /* The script reads its three greens from here. */
+  .line {
+    z-index: 2;
+    color: color-mix(in srgb, var(--accent-strong) 74%, #000);
+    border: 0 solid;
+    border-color: var(--accent) transparent color-mix(in srgb, var(--accent) 32%, #fff);
+  }
+  .fold {
+    z-index: 3;
+  }
+  /* The shape of the corner when it is lifted, so it never slips away from
+     under the pointer. */
+  .corner {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 4;
+    width: 212px;
+    height: 222px;
+    clip-path: polygon(22% 0, 0 71%, 100% 100%, 100% 0);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .corner:active {
+    cursor: grabbing;
+  }
+  .corner span {
+    position: absolute;
+    opacity: 0;
+  }
+  /* The script outlines the paper instead. */
+  .corner:focus-visible {
+    outline: none;
+  }
+
+  .column {
+    position: relative;
+    display: grid;
+    grid-template-columns: 330px minmax(0, 1fr);
+    column-gap: 36px;
+    align-items: end;
+    width: 100%;
+  }
+
+  /* --- glass layers --- */
+  .scene {
+    position: relative;
+    z-index: 1;
+    height: 440px;
+    perspective: 1500px;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+  }
+  .stack {
+    position: absolute;
+    left: 29px;
+    bottom: 26px;
+    width: 266px;
+    height: 362px;
+    transform: rotateX(5deg) rotateY(15deg);
+    transform-style: preserve-3d;
+  }
+  .floor {
+    position: absolute;
+    left: -30px;
+    right: 0;
+    bottom: -6px;
+    height: 56px;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--accent-strong) 40%, transparent),
+      color-mix(in srgb, var(--accent) 20%, transparent) 55%,
+      transparent
+    );
+  }
+  .layer {
+    --x: -13px;
+    --y: -11px;
+    --z: -46px;
+    position: absolute;
+    inset: 0;
+    z-index: calc(9 - var(--depth));
+    overflow: hidden;
+    padding: 18px 16px 10px 18px;
+    border: 1.5px solid #fff;
+    border-radius: 20px;
+    background: linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--accent) 17%, #fff),
+      color-mix(in srgb, var(--accent) 45%, #fff) 60%,
+      color-mix(in srgb, var(--accent) 62%, #fff)
+    );
+    box-shadow:
+      1px 1px 0 var(--glass-edge),
+      2px 2px 0 var(--glass-edge),
+      3px 3px 0 var(--glass-side),
+      4px 4px 0 var(--glass-side),
+      5px 5px 0 var(--glass-side),
+      18px 24px 34px -8px rgb(10 47 15 / 0.35);
+    color: var(--ink);
+    transform: translate3d(
+      calc(var(--depth) * var(--x)),
+      calc(var(--depth) * var(--y)),
+      calc(var(--depth) * var(--z))
+    );
+    transition: transform 0.75s cubic-bezier(0.6, 0, 0.2, 1);
+  }
+  .layer.front {
+    background: linear-gradient(150deg, #fff, color-mix(in srgb, var(--accent) 9%, #fff) 55%, color-mix(in srgb, var(--accent) 23%, #fff));
+  }
+  :global(.dark) .layer {
+    border-color: color-mix(in srgb, var(--accent) 60%, #fff);
+    background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 42%, #101a11), color-mix(in srgb, var(--accent) 20%, #0c150d));
+  }
+  :global(.dark) .layer.front {
+    background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 40%, #131f14), color-mix(in srgb, var(--accent) 12%, #0f1c12));
+  }
+  .layer.lifted {
+    animation: lift 0.75s cubic-bezier(0.5, 0, 0.4, 1);
+  }
+  @keyframes lift {
+    45% {
+      translate: -46px -120px;
+    }
+  }
+  /* The light on the glass. */
+  .layer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(112deg, transparent 30%, rgb(255 255 255 / 0.44) 41%, rgb(255 255 255 / 0.1) 47%, transparent 48%)
+      var(--shine, 50%) 0 / 220% 100%;
+    pointer-events: none;
+  }
+  .layer.front:not(.photo)::after {
+    opacity: 0.25;
+  }
+  :global(.dark) .layer:not(.photo)::after {
+    opacity: 0.35;
+  }
+  .layer > * {
+    transition: opacity 0.4s;
+  }
+  .layer:not(.front, .photo) > * {
+    opacity: 0.3;
+  }
+  .layer.photo,
+  :global(.dark) .layer.photo {
+    padding: 0;
+    background: radial-gradient(
+      90% 70% at 30% 18%,
+      color-mix(in srgb, var(--accent) 78%, #fff),
+      var(--accent) 45%,
+      var(--accent-strong)
+    );
+  }
+  .photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 20%;
+  }
+  .initials {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    color: var(--accent-contrast);
+    font-size: 104px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    text-shadow: 0 10px 24px rgb(4 36 10 / 0.35);
+  }
+  .title {
+    margin-bottom: 12px;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .roles li {
+    margin-bottom: 17px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .roles i {
+    display: block;
+    height: 14px;
+    margin-top: 6px;
+    border-radius: 4px;
+    background: var(--accent-strong);
+  }
+  :global(.dark) .roles i {
+    background: color-mix(in srgb, var(--accent) 80%, #fff);
+  }
+  .tree li {
+    position: relative;
+    padding: 3px 0 3px 26px;
+    font: 500 15px/1.4 var(--font-mono);
+  }
+  .tree li:first-child {
+    padding-left: 0;
+  }
+  .tree li + li::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: -9px;
+    width: 15px;
+    height: 24px;
+    border: solid var(--accent);
+    border-width: 0 0 3px 3px;
+    border-bottom-left-radius: 8px;
+  }
+  pre {
+    font: 500 13px/1.62 var(--font-mono);
+    white-space: pre-wrap;
+  }
+  .keyword {
+    color: #a2420c;
+  }
+  .string {
+    color: #1d6f24;
+  }
+  :global(.dark) .keyword {
+    color: #ffab75;
+  }
+  :global(.dark) .string {
+    color: #a5e075;
+  }
+  .quote {
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.36;
+    letter-spacing: -0.01em;
+  }
+  .tech {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .tech div + div {
+    margin-top: 9px;
+  }
+  .tech dt {
+    font-weight: 700;
+  }
+
+  /* --- words --- */
+  .status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 20px;
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .status b {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--text);
+    font-weight: 600;
+  }
+  .status b::before {
+    content: "";
+    width: 11px;
+    height: 11px;
+    margin-left: 4px;
+    border-radius: 50%;
+    background: #2fc14d;
+    box-shadow: 0 0 0 4px rgb(47 193 77 / 0.2);
+  }
+  h1 {
+    margin: 12px 0;
+    padding-bottom: 0.08em;
+    background: linear-gradient(120deg, var(--text) 38%, color-mix(in srgb, var(--accent) 85%, var(--text))) no-repeat 0 0 / 716px 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-size: 72px;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+  }
+  .role {
+    font: 600 18.6px/1.4 var(--font-mono);
+    text-wrap: pretty;
+  }
+  .role i {
+    margin-right: 9px;
+    color: var(--accent);
+  }
+  .cursor {
+    display: inline-block;
+    width: 3px;
+    height: 20px;
+    margin-left: 8px;
+    border-radius: 2px;
+    background: var(--accent);
+    translate: 0 4px;
+    animation: blink 1.1s steps(1) infinite;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  .tagline {
+    max-width: 36em;
+    margin-top: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 14px;
+  }
+  .chips button {
+    min-height: 34px;
+    padding: 0 12px;
+    border-radius: 7px;
+    background: var(--chip);
+    font-size: 14px;
+    font-weight: 600;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .chips button:hover,
+  .chips [aria-pressed="true"] {
+    background: var(--accent-strong);
+    color: var(--accent-contrast);
+  }
+  .stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    margin-top: 18px;
+    padding-right: 44px;
+  }
+  .stats button {
+    position: relative;
+    padding-bottom: 24px;
+    text-align: left;
+  }
+  .stats b {
+    display: block;
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    transition: color 0.2s;
+  }
+  .stats span {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .stats button:hover b,
+  .stats [aria-pressed="true"] b {
+    color: var(--green);
+  }
+  /* The stops of the line. */
+  .stats button::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -11px;
+    z-index: 3;
+    width: 22px;
+    height: 22px;
+    border: 5px solid var(--accent-strong);
+    border-radius: 50%;
+    background: var(--bg);
+    transition:
+      background-color 0.5s,
+      box-shadow 0.5s;
+  }
+  .stats .lit::after,
+  .stats button:hover::after,
+  .stats [aria-pressed="true"]::after {
+    background: #c9ffbf;
+    box-shadow:
+      0 0 0 7px color-mix(in srgb, var(--accent) 25%, transparent),
+      0 0 22px 4px color-mix(in srgb, var(--accent) 70%, #9f9);
+  }
+  .actions {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 18px;
+    margin-top: 42px;
+  }
+  .actions > a {
+    position: relative;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 24px;
+    border-radius: 12px;
+    background: var(--bg);
+    box-shadow: inset 0 0 0 2px var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .actions > a:hover {
+    background: var(--text);
+    color: var(--bg);
+  }
+  .actions > .main {
+    background: var(--accent-strong);
+    box-shadow: none;
+    color: var(--accent-contrast);
+  }
+  .actions > .main:hover {
+    background: color-mix(in srgb, var(--accent-strong) 82%, #000);
+    color: var(--accent-contrast);
+  }
+  .social {
+    position: relative;
+    z-index: 3;
+    padding: 0 4px;
+  }
+  .social :global(ul) {
+    gap: 4px;
+  }
+  .social :global(li > *) {
+    width: 44px;
+    height: 44px;
+    border-color: transparent;
+  }
+  .social :global(li > *:hover) {
+    border-color: transparent;
+    background: var(--chip);
+  }
+  button:focus-visible,
+  .actions > a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .stats button:focus-visible {
+    border-radius: 6px;
+  }
+
+  @media (hover: hover) {
+    .scene:hover .layer {
+      --x: -20px;
+      --y: -13px;
+      --z: -62px;
+    }
+  }
+  @media (min-width: 901px) {
+    .sheet {
+      min-height: clamp(600px, calc(100svh - 104px), 760px);
+    }
+  }
+  @media (min-width: 901px) and (max-width: 1100px) {
+    h1 {
+      font-size: 62px;
+    }
+    .role {
+      font-size: 16px;
+    }
+  }
+  @media (max-width: 1260px) {
+    .corner {
+      width: 130px;
+      height: 136px;
+    }
+  }
+  @media (max-width: 900px) {
+    .sheet {
+      padding-block: 0 30px;
+    }
+    .column {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 22px;
+    }
+    .scene {
+      height: 430px;
+    }
+    .stack {
+      left: 28px;
+      bottom: 30px;
+      width: 226px;
+      height: 308px;
+    }
+    .layer,
+    .scene:hover .layer {
+      --x: -7px;
+      --y: -9px;
+      --z: -46px;
+      padding: 12px 12px 6px 14px;
+    }
+    .initials {
+      font-size: 88px;
+    }
+    .title {
+      margin-bottom: 7px;
+      font-size: 17px;
+    }
+    .roles li {
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .roles i {
+      height: 11px;
+      margin-top: 4px;
+    }
+    .tree li {
+      padding-block: 1px;
+      font-size: 14px;
+    }
+    pre {
+      font-size: 12px;
+    }
+    .quote {
+      font-size: 15px;
+    }
+    .tech {
+      font-size: 12px;
+      line-height: 1.3;
+    }
+    .tech div + div {
+      margin-top: 5px;
+    }
+    .intro {
+      padding-right: 12px;
+    }
+    h1 {
+      font-size: clamp(46px, 14.5vw, 72px);
+    }
+    .role {
+      font-size: 17px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      align-items: start;
+      padding-right: 12px;
+    }
+    .stats b {
+      font-size: 30px;
+    }
+    /* Leaves room for the line to turn down before the first stop. */
+    .stats button::after {
+      left: 30px;
+    }
+    .stats span {
+      display: block;
+      min-height: 34px;
+      font-size: 13px;
+      line-height: 1.2;
+    }
+    .actions {
+      grid-column: 1;
+      margin: 30px 0 0 44px;
+    }
+    .social {
+      margin-left: -14px;
+    }
+  }
 </style>

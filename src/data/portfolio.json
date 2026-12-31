@@ -5,7 +5,7 @@
             "role": "Senior Full-Stack Developer & Engineering Team Lead",
             "tagline": "I've grown from a frontend specialist into a full-stack technical leader. I architect high-performance enterprise applications and mentor the teams that ship them.",
             "badges": [
-                "11+ yrs experience",
+                "{years}+ yrs experience",
                 "Frontend Architecture",
                 "React · JavaScript",
                 ".NET · SQL Server",
@@ -351,7 +351,7 @@
             "role": "Desarrollador Full-Stack Senior y Líder Técnico de Equipo",
             "tagline": "Pasé de especialista en frontend a líder técnico full-stack. Diseño aplicaciones empresariales de alto rendimiento y formo a los equipos que las llevan a producción.",
             "badges": [
-                "11+ años de experiencia",
+                "{years}+ años de experiencia",
                 "Arquitectura Frontend",
                 "React · JavaScript",
                 ".NET · SQL Server",
