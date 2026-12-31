@@ -11,3 +11,6 @@ export const careerStart = start.getFullYear() * 12 + start.getMonth();
 export function careerYears(today = new Date()) {
   return Math.floor((today.getFullYear() * 12 + today.getMonth() - careerStart + 1) / 12);
 }
+
+// Fills in "{years}" in texts such as "{years}+ yrs experience".
+export const withYears = (text) => text.replace("{years}", String(careerYears()));

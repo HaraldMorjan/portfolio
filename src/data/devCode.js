@@ -3,6 +3,8 @@
 // portfolio data, so the technical view and the standard view never diverge.
 // ---------------------------------------------------------------------------
 
+import { withYears } from "./careerYears.js";
+
 function camel(s) {
   const parts = s.split(/[^a-zA-Z0-9]+/).filter(Boolean);
   return parts
@@ -118,7 +120,7 @@ export function readmeMd(p, t = {}) {
 
   const badges =
     profile.badges && profile.badges.length > 0
-      ? `\n\n${profile.badges.map((b) => `\`${b}\``).join(" · ")}\n`
+      ? `\n\n${profile.badges.map((b) => `\`${withYears(b)}\``).join(" · ")}\n`
       : "";
 
   const mobility = profile.mobility ? `\n\n> ${profile.mobility}\n` : "";
