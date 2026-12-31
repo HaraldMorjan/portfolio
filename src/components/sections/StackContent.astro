@@ -59,7 +59,7 @@ const cables = items.flatMap((item, i) =>
 );
 
 const jobs = ends.filter((end) => end.id.startsWith("role:")).length;
-const { technologies, cables: cablesWord, pick, back, showAll, builtWith } = t;
+const { technologies, cables: cablesWord, pick, back, showAll } = t;
 ---
 
 <div class="top">
@@ -73,7 +73,7 @@ const { technologies, cables: cablesWord, pick, back, showAll, builtWith } = t;
   ends={ends}
   cables={cables}
   counts={t.counts(items.length, live.length, jobs)}
-  strings={{ technologies, cables: cablesWord, pick, back, showAll, builtWith }}
+  strings={{ technologies, cables: cablesWord, pick, back, showAll }}
 />
 
 <style>

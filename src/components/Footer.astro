@@ -80,6 +80,9 @@ const scores = [
     height: 300px;
     overflow: hidden;
     border-top: 1px solid var(--border);
+    background: color-mix(in srgb, var(--accent) 6%, #060a06);
+  }
+  :global(.dots) .night {
     background:
       radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--accent) 24%, #101810) 1.2px, transparent 0) 50% 0 / 24px 24px,
       color-mix(in srgb, var(--accent) 6%, #060a06);
@@ -98,6 +101,10 @@ const scores = [
   .dim {
     color: #7f9a82;
   }
+  /* Dull until the light gets to them. */
+  .dim b {
+    color: #506853;
+  }
   .lit {
     color: #f6ffee;
     pointer-events: none;
@@ -112,7 +119,7 @@ const scores = [
     grid-template-columns: 300px minmax(0, 1fr);
     gap: 40px;
     align-items: center;
-    max-width: 64rem;
+    max-width: var(--page);
     height: 100%;
     margin: auto;
     padding: 0 24px 0 60px;
@@ -147,7 +154,7 @@ const scores = [
     flex-wrap: wrap;
     align-items: center;
     gap: 4px 28px;
-    max-width: 64rem;
+    max-width: var(--page);
     margin: auto;
     padding: 14px 24px 22px;
     font-weight: 700;

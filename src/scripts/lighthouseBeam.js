@@ -3,7 +3,7 @@
 const SMALL = 640;
 const DUST = 150;
 const SWEEP = {
-  wide: { middle: -0.24, swing: 0.2, speed: 0.55, halfWidth: 0.2 },
+  wide: { middle: -0.2, swing: 0.27, speed: 0.6, halfWidth: 0.1 },
   small: { middle: -0.85, swing: 0.55, speed: 0.5, halfWidth: 0.3 },
 };
 const degrees = (radians) => (radians * 180) / Math.PI;

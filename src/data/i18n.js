@@ -33,11 +33,7 @@ export const ui = {
       viewWork: "View my work",
       getInTouch: "Get in touch",
       resume: "Resume",
-      stats: {
-        years: "Years experience",
-        roles: "Roles & promotions",
-        technologies: "Technologies",
-      },
+      stops: ["First role, in mobile", "Senior frontend", "Team lead"],
       devMode: "Dev mode",
       openDevMode: "Pull the paper corner to open dev mode",
       layers: {
@@ -52,13 +48,17 @@ export const ui = {
         tools: "Tools",
       },
     },
+    dots: {
+      name: "Dots",
+      title: "Dots in the background",
+    },
     about: {
       title: "A bit about me",
       topSkills: "Top skills",
       // [n|words] links the words to a top skill by its position in portfolio.json.
       paragraphs: [
         "I'm a Senior Full-Stack Developer and Engineering Team Lead with {years} years of experience building, scaling, and maintaining high-performance enterprise applications.",
-        "I've evolved from a [1|dedicated frontend specialist] into a full-stack [2|technical leader]. I don't just write clean, scalable code. I build and mentor the teams that do. My technical expertise spans [3 4|modern JavaScript] architectures, [5|robust .NET backends], and complex SQL Server database integrations.",
+        "I've evolved from a [1|dedicated frontend specialist] into a full-stack [2|technical leader]. Today I lead a cross-functional team, review its code, and mentor its developers in secure SQL, data privacy, and JavaScript performance. My technical expertise spans [3 4|modern JavaScript] architectures, [5|robust .NET backends], and complex SQL Server database integrations.",
         "I am passionate about [0|clean architecture] and solving complex enterprise challenges.",
         "I hold an MBA with a focus on Project Management. Code is just a tool; the ultimate goal is to solve business problems, generate revenue, and deliver seamless user experiences.",
         "I'm based in Guatemala with dual citizenship, including a German passport, so I can work anywhere in the EU and visit the US for business.",
@@ -74,7 +74,6 @@ export const ui = {
       counts: (techs, live, jobs) => `${techs} technologies, ${live} live projects, ${jobs} jobs.`,
       back: "Back to the laptop",
       showAll: "Show all cables",
-      builtWith: "Built with React",
       to: "to",
       site: "This site",
       other: "Other work",
@@ -163,7 +162,6 @@ export const ui = {
           frontend: "Frontend",
           mobile: "Mobile",
         },
-        builtWith: "Built with Vue",
       },
     },
     contact: {
@@ -325,11 +323,7 @@ export const ui = {
       viewWork: "Ver mi trabajo",
       getInTouch: "Contáctame",
       resume: "CV",
-      stats: {
-        years: "Años de experiencia",
-        roles: "Roles y ascensos",
-        technologies: "Tecnologías",
-      },
+      stops: ["Primer puesto, en móvil", "Frontend senior", "Líder de equipo"],
       devMode: "Modo dev",
       openDevMode: "Jala la esquina de papel para abrir el modo dev",
       layers: {
@@ -344,13 +338,17 @@ export const ui = {
         tools: "Herramientas",
       },
     },
+    dots: {
+      name: "Puntos",
+      title: "Puntos en el fondo",
+    },
     about: {
       title: "Un poco sobre mí",
       topSkills: "Principales habilidades",
       // [n|palabras] une las palabras con una habilidad por su posición en portfolio.json.
       paragraphs: [
         "Soy Desarrollador Full-Stack Senior y Líder Técnico de Equipo con {years} años de experiencia construyendo, escalando y manteniendo aplicaciones empresariales de alto rendimiento.",
-        "Pasé de [1|especialista frontend dedicado] a [2|líder técnico] full-stack. No solo escribo código limpio y escalable. Construyo y formo a los equipos que lo hacen. Mi experiencia técnica abarca arquitecturas de [3 4|JavaScript moderno], [5|backends robustos en .NET] e integraciones complejas con bases de datos SQL Server.",
+        "Pasé de [1|especialista frontend dedicado] a [2|líder técnico] full-stack. Hoy lidero un equipo multifuncional, reviso su código y formo a sus desarrolladores en SQL seguro, privacidad de datos y rendimiento de JavaScript. Mi experiencia técnica abarca arquitecturas de [3 4|JavaScript moderno], [5|backends robustos en .NET] e integraciones complejas con bases de datos SQL Server.",
         "Me apasionan la [0|arquitectura limpia] y resolver retos empresariales complejos.",
         "Tengo un MBA con enfoque en Gestión de Proyectos. El código es solo una herramienta; el objetivo final es resolver problemas de negocio, generar ingresos y entregar experiencias de usuario impecables.",
         "Vivo en Guatemala y tengo doble nacionalidad, con pasaporte alemán, así que puedo trabajar en cualquier país de la UE y viajar a EE. UU. por negocios.",
@@ -366,7 +364,6 @@ export const ui = {
       counts: (techs, live, jobs) => `${techs} tecnologías, ${live} proyectos en vivo, ${jobs} puestos.`,
       back: "Volver a la laptop",
       showAll: "Ver todos los cables",
-      builtWith: "Hecho con React",
       to: "a",
       site: "Este sitio",
       other: "Otros trabajos",
@@ -459,7 +456,6 @@ export const ui = {
           frontend: "Frontend",
           mobile: "Móvil",
         },
-        builtWith: "Hecho con Vue",
       },
     },
     contact: {

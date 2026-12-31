@@ -23,7 +23,7 @@ export function roundedPath(points, radius = 11) {
 }
 
 // From above the first stop to the last one, changing columns at 45 degrees.
-export function stopsPath(stops, top) {
+export function stopsPath(stops, top, [left, down] = [0, 0]) {
   const points = [[stops[0][0] * STEP, top]];
   for (const [column, row] of stops) {
     const [x, y] = [column * STEP, row * STEP];
@@ -33,5 +33,5 @@ export function stopsPath(stops, top) {
     if (slope) points.push([from, y - straight - slope], [x, y - straight]);
     points.push([x, y]);
   }
-  return roundedPath(points);
+  return roundedPath(points.map(([x, y]) => [x + left, y + down]));
 }

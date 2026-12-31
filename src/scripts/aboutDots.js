@@ -1,8 +1,5 @@
-// About section: draws the line from the chosen skill to its words in the text,
-// and makes the background dots grow near the mouse.
-import { STEP, roundedPath } from "../data/aboutDots.js";
-
-const REACH = 130;
+// About section: draws the line from the chosen skill to its words in the text.
+import { roundedPath } from "../data/aboutDots.js";
 
 export function startAboutDots(section) {
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -68,7 +65,6 @@ export function startAboutDots(section) {
     ([entry]) => {
       if (!entry.isIntersecting) return;
       seen.disconnect();
-      section.classList.add("drawn");
       drawn = true;
       connect({ delay: 1900 });
     },
@@ -76,74 +72,6 @@ export function startAboutDots(section) {
   );
   seen.observe(section.querySelector(".board"));
 
-  // --- dots near the mouse: runs only while some dot is still changing --------
-  const canvas = section.querySelector("canvas");
-  const context = canvas.getContext("2d");
-  const grown = new Map();
-  let ratio = 1;
-  let origin = { x: 0, y: 0 };
-  let mouse = null;
-  let frame = 0;
-  let before = 0;
-
-  function measure() {
-    ratio = Math.min(2, devicePixelRatio || 1);
-    canvas.width = section.clientWidth * ratio;
-    canvas.height = section.clientHeight * ratio;
-    const box = boxOf(section.querySelector(".dots"));
-    origin = { x: box.x % STEP, y: box.y % STEP };
-    if (drawn) connect({ animate: false });
-  }
-  function tick(now) {
-    frame = 0;
-    const dt = Math.min(0.033, (now - before) / 1000);
-    before = now;
-    if (mouse) {
-      const column = Math.round((mouse.x - origin.x) / STEP);
-      const row = Math.round((mouse.y - origin.y) / STEP);
-      for (let i = column - 6; i <= column + 6; i++) {
-        for (let j = row - 6; j <= row + 6; j++) {
-          const key = `${i},${j}`;
-          if (!grown.has(key)) grown.set(key, 0);
-        }
-      }
-    }
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    context.clearRect(0, 0, section.clientWidth, section.clientHeight);
-    context.fillStyle = getComputedStyle(section).getPropertyValue("--accent");
-    for (const [key, size] of grown) {
-      const [i, j] = key.split(",").map(Number);
-      const x = origin.x + i * STEP;
-      const y = origin.y + j * STEP;
-      const goal = mouse ? Math.max(0, 1 - Math.hypot(x - mouse.x, y - mouse.y) / REACH) : 0;
-      const next = size + (goal - size) * Math.min(1, dt * (goal > size ? 14 : 3.5));
-      if (next < 0.02 && goal === 0) {
-        grown.delete(key);
-        continue;
-      }
-      grown.set(key, next);
-      context.globalAlpha = Math.min(1, next * 6) * (0.35 + 0.65 * next);
-      context.beginPath();
-      context.arc(x, y, 1.2 + next * 3.4, 0, 7);
-      context.fill();
-    }
-    if (mouse || grown.size) frame = requestAnimationFrame(tick);
-  }
-  function wake() {
-    if (frame) return;
-    before = performance.now();
-    frame = requestAnimationFrame(tick);
-  }
-  section.addEventListener("pointermove", (event) => {
-    if (event.pointerType === "touch" || calm.matches) return;
-    const box = section.getBoundingClientRect();
-    mouse = { x: event.clientX - box.left, y: event.clientY - box.top };
-    wake();
-  });
-  section.addEventListener("pointerleave", () => {
-    mouse = null;
-  });
-
-  new ResizeObserver(measure).observe(section);
-  document.fonts?.ready.then(measure);
+  new ResizeObserver(() => drawn && connect({ animate: false })).observe(section);
+  document.fonts.addEventListener("loadingdone", () => drawn && connect({ animate: false }));
 }

@@ -1,7 +1,7 @@
 ---
 import { getPortfolio } from "../data/portfolio";
 import { getUi, DEFAULT_LANG } from "../data/i18n.js";
-import { STOPS, STEP, stopsPath } from "../data/aboutDots.js";
+import { STOPS } from "../data/aboutDots.js";
 import { careerStart, careerYears } from "../data/careerYears.js";
 
 const { lang = DEFAULT_LANG } = Astro.props;
@@ -21,25 +21,13 @@ const paragraphs = t.paragraphs.map((text) =>
   }),
 );
 
-const last = (stops) => stops.at(-1).map((n) => n * STEP);
-const [endX, endY] = last(STOPS.wide);
-const [smallEndX, smallEndY] = last(STOPS.small);
 ---
 
 <section id="about">
-  <canvas aria-hidden="true"></canvas>
   <svg class="link" aria-hidden="true"><path pathLength="1"></path><path pathLength="1"></path></svg>
-  <div class="inner mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
+  <div class="inner mx-auto max-w-(--page) px-4 py-16 sm:px-6 sm:py-20">
     <div class="board">
-      <div class="dots" aria-hidden="true"></div>
-      <svg class="line wide" aria-hidden="true">
-        <path pathLength="1" d={stopsPath(STOPS.wide, -120)}></path>
-        <path class="tail" pathLength="1" d={`M${endX} ${endY}V${endY + 1200}`}></path>
-      </svg>
-      <svg class="line small" aria-hidden="true">
-        <path pathLength="1" d={stopsPath(STOPS.small, -120)}></path>
-        <path class="tail" pathLength="1" d={`M${smallEndX} ${smallEndY}v${STEP * 2}`}></path>
-      </svg>
+      <i class="start"></i>
       <ul class="stops" aria-label={t.topSkills}>
         {
           profile.topSkills.map((skill, i) => (
@@ -84,7 +72,6 @@ const [smallEndX, smallEndY] = last(STOPS.small);
   section {
     --strong: color-mix(in srgb, var(--accent-strong) 88%, #000);
     position: relative;
-    isolation: isolate;
     overflow: hidden;
     color: var(--text);
     font: 500 18px/1.62 Barlow, "Helvetica Neue", Arial, sans-serif;
@@ -92,7 +79,6 @@ const [smallEndX, smallEndY] = last(STOPS.small);
   :global(.dark) section {
     --strong: color-mix(in srgb, var(--accent) 72%, #fff);
   }
-  canvas,
   .link {
     position: absolute;
     inset: 0;
@@ -107,23 +93,11 @@ const [smallEndX, smallEndY] = last(STOPS.small);
     gap: 64px;
   }
 
-  /* The dots of the hero go on through this section, lined up with the line. */
   .board {
     --step: 24px;
     --left: 16px;
     position: relative;
     height: 470px;
-  }
-  .dots {
-    position: absolute;
-    left: calc(var(--left) - var(--step) * 80);
-    top: calc(var(--step) * -10);
-    width: calc(var(--step) * 260);
-    height: 2000px;
-    margin: -1px;
-    background: radial-gradient(circle at 1px 1px, var(--border) 1.2px, transparent 0) 0 0 / var(--step) var(--step);
-    pointer-events: none;
-    z-index: -1;
   }
   svg {
     fill: none;
@@ -131,24 +105,17 @@ const [smallEndX, smallEndY] = last(STOPS.small);
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .line {
+  .start {
     position: absolute;
     left: var(--left);
     top: 0;
-    width: 1px;
-    height: 1px;
-    overflow: visible;
-    stroke-width: 7;
-    pointer-events: none;
-  }
-  .small {
-    display: none;
   }
   .link path {
     stroke-width: 2.5;
     stroke-dasharray: 1 1;
   }
   .link path + path {
+    stroke: var(--second);
     stroke-width: 5;
   }
 
@@ -157,7 +124,7 @@ const [smallEndX, smallEndY] = last(STOPS.small);
     left: calc(var(--left) + var(--x) * var(--step));
     top: calc(var(--y) * var(--step));
   }
-  button {
+  li button {
     position: absolute;
     left: -11px;
     top: -18px;
@@ -169,34 +136,39 @@ const [smallEndX, smallEndY] = last(STOPS.small);
     font-weight: 700;
     white-space: nowrap;
   }
-  button::before {
+  li button::before {
     content: "";
     position: absolute;
     left: 0;
     width: 22px;
     height: 22px;
-    border: 4px solid var(--accent);
+    border: 5px solid var(--accent-strong);
     border-radius: 50%;
     background: var(--bg);
-    transition: scale 0.2s, background-color 0.2s;
+    transition: scale 0.2s, background-color 0.5s, box-shadow 0.5s;
   }
-  button span {
+  li button.lit::before {
+    background: #c9ffbf;
+    box-shadow:
+      0 0 0 7px color-mix(in srgb, var(--accent) 25%, transparent),
+      0 0 22px 4px color-mix(in srgb, var(--accent) 70%, #9f9);
+  }
+  li button span {
     margin-left: 5px;
     padding: 0 8px 0 3px;
     line-height: 1.2;
-    background: var(--bg);
   }
-  button:hover::before {
+  li button:hover::before {
     scale: 1.2;
   }
-  button[aria-pressed="true"] {
+  li button[aria-pressed="true"] {
     color: var(--strong);
   }
-  button[aria-pressed="true"]::before {
+  li button[aria-pressed="true"]::before {
     scale: 1.25;
-    background: var(--accent);
+    background: var(--second);
   }
-  button:focus-visible {
+  li button:focus-visible {
     outline: 3px solid var(--accent);
     outline-offset: 3px;
   }
@@ -221,21 +193,6 @@ const [smallEndX, smallEndY] = last(STOPS.small);
     font-weight: 700;
   }
 
-  /* The line draws itself once, when the section comes into view. */
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    .line path {
-      stroke-dasharray: 1 1.1;
-      stroke-dashoffset: 1.05;
-    }
-    .drawn .line path {
-      stroke-dashoffset: 0;
-      transition: stroke-dashoffset 1.9s cubic-bezier(0.5, 0, 0.6, 1);
-    }
-    .drawn .line .tail {
-      transition: stroke-dashoffset 0.9s 1.8s linear;
-    }
-  }
-
   @media (max-width: 900px) {
     .inner {
       grid-template-columns: minmax(0, 1fr);
@@ -243,12 +200,7 @@ const [smallEndX, smallEndY] = last(STOPS.small);
     }
     .board {
       --left: 0px;
-    }
-    .wide {
-      display: none;
-    }
-    .small {
-      display: block;
+      height: 545px;
     }
     li {
       left: calc(var(--xs) * var(--step));
@@ -259,7 +211,7 @@ const [smallEndX, smallEndY] = last(STOPS.small);
     }
     .on {
       text-decoration: underline;
-      text-decoration-color: var(--accent);
+      text-decoration-color: var(--second);
       text-decoration-thickness: 3px;
       text-underline-offset: 4px;
     }

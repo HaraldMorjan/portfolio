@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import Nav from "./Nav.astro";
 import Hero from "./Hero.astro";
+import Ground from "./Ground.astro";
 import About from "./About.astro";
 import TechStack from "./TechStack.astro";
 import Projects from "./Projects.astro";
@@ -21,11 +22,13 @@ const { lang = DEFAULT_LANG } = Astro.props;
   <Nav lang={lang} />
   <main id="main">
     <Hero lang={lang} />
-    <About lang={lang} />
-    <TechStack lang={lang} />
-    <Projects lang={lang} />
-    <Experience lang={lang} />
-    <Contact lang={lang} />
+    <Ground lang={lang}>
+      <About lang={lang} />
+      <TechStack lang={lang} />
+      <Projects lang={lang} />
+      <Experience lang={lang} />
+      <Contact lang={lang} />
+    </Ground>
   </main>
   <Footer lang={lang} />
   <ContactModal lang={lang} />
@@ -33,3 +36,9 @@ const { lang = DEFAULT_LANG } = Astro.props;
   <DevModeButton lang={lang} />
   <ThemeStudio />
 </Layout>
+
+<style is:global>
+  html:root {
+    --page: 72rem;
+  }
+</style>

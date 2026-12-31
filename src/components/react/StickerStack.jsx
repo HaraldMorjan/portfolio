@@ -235,12 +235,6 @@ export default function StickerStack({ items, ends, cables, counts, strings: t }
           </div>
         )}
       </div>
-      <p className={css.by}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d={items.find((item) => item.name === "React")?.icon} />
-        </svg>
-        {t.builtWith}
-      </p>
     </div>
   );
 }
